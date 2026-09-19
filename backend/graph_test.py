@@ -33,15 +33,19 @@ config = {"configurable": {"thread_id": "1"}}
 
 # To stream events to drive run, sequential nodes hitting interrupt
 stream = build.stream_events({"val": []}, config, version="v3")
-_ = stream.output
 
 print("Stream Interrupts: ", stream.interrupts)
+while stream.interrupts:
+    # resumes all interrupts and workflows
+    resume_mapping = {}
 
-# resumes all interrupts and workflows
-resume_mapping = {
-    i.id: f"answer for {i.value}" for i in stream.interrupts
-}
+    # enables user input and execution pauses for the above "build" graph
+    for index in stream.interrupts:
+        ans = input(f"\n[{index.value}]")
+        resume_mapping[index.id] = ans
 
-resumed = build.stream_events(Command(resume=resume_mapping), config, version="v3")
+    stream = build.stream_events(Command(resume=resume_mapping), config, version="v3")
+    _ = stream.output
 
-print("Final state: ", resumed.output)
+
+print("Final state: ", stream.output)
