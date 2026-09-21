@@ -23,3 +23,6 @@ Current scope of the project and problem is
 - Encountered an API key error due to incorrect scope (switched from organisation to default)...
 - Now after fixing the API key auth issue, "langchain_anthropic.chat_models.AnthropicInvalidRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011CfEmDvu6To6nSXMCH4zpu'}". May require to Add Funds: Log into the Anthropic Console, go to Plans & Billing, and add credits to your account
 - The difference between Default and Organisation ...
+
+### September 21st
+- iRECs drafting
