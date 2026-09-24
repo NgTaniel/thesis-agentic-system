@@ -26,3 +26,11 @@ Current scope of the project and problem is
 
 ### September 21st
 - iRECs drafting
+
+### September 22nd
+- Came up with survery questions and setup a revised architecture diagram
+
+### September 24th
+- Setup the initial frontend based on figma prototype design ...
+- Set the source of the backend to execute the backend and logic server-side ...
+- Focus on the guest side before authenticated users to save progress
