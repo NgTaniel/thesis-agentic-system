@@ -12,14 +12,16 @@ const App = () => {
     <>
     <div className='h-screen w-screen'>
       <div className='bg-radial from-[#131441] to-black h-full relative'>
-        <div className='absolute left-0 top-0 h-full z-9'>
+        <div className='absolute left-0 top-0 h-full w-60 '>
           <Sidebar />
 
         </div>
-      <main className='h-full flex flex-col items-center justify-center gap-5'>
-        <h1 className='text-white text-5xl'>Welcome </h1>
-        <Chatbox />
-      </main>
+        <main className='flex flex-col h-full items-center justify-center'>
+          <div className='flex flex-col w-full max-w-3xl px-4 gap-6'>
+            <h1 className='text-white text-5xl text-center'>Welcome</h1>
+            <Chatbox />
+          </div>
+        </main>
       </div>
     </div>
     </>
