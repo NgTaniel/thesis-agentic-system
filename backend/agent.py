@@ -1,7 +1,10 @@
 import operator
+import os
 
 from dotenv import load_dotenv
 from langchain_anthropic import ChatAnthropic
+from langchain_openai import ChatOpenAI
+
 from typing_extensions import Annotated, TypedDict
 from langgraph.types import interrupt, Command
 from langgraph.graph import StateGraph, START, END
@@ -9,7 +12,13 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 load_dotenv()
 
-llm = ChatAnthropic(model="claude-sonnet-4-5", max_tokens=1024)
+llm = ChatOpenAI(
+    model="claude-sonnet-4-5",
+    base_url="https://openrouter.ai/api/v1", 
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    max_tokens=1024
+    )
+
 
 # defining nodes
 class State(TypedDict):
