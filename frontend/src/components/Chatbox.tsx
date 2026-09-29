@@ -5,15 +5,26 @@ import ArrowCircleRightIcon from '@mui/icons-material/ArrowCircleRight';
 const Chatbox = () => {
   return (
     <>
-    <div className="h-40 w-200 bg-[#B6B6B6] m-auto rounded-2xl pointer-events-auto z-15">
+    <div className="h-50 w-200 bg-[#B6B6B6] m-auto rounded-2xl pointer-events-auto z-15">
       {/* Text input */}
-      <textarea className="h-35 w-180 resize-none rounded-2xl p-4 text-black" placeholder="What would you like to build">
+      <div className='flex flex-1 gap-3'>
+        <textarea className="flex-1 h-35 w-180 resize-none rounded-2xl p-4 text-black" placeholder="What would you like to build">
 
-      </textarea>
-      {/* <ArrowCircleRightIcon /> */}
-      <AddCircleIcon fontSize='large'/>
+        </textarea>
+        <button type="button" aria-label="Send input" className="flex h-9 w-9 m-3 shrink-0 items-center justify-center rounded-full cursor-pointer text-white hover:text-black">
+          <ArrowCircleRightIcon fontSize='large'/>
+        </button>
+      </div>
+
+      <div className='flex justify-end items-center gap-3 mr-3 mt-2'>
+        <button type="button" aria-label="Audio input" className="cursor-pointer hover:text-black">
+          <MicIcon fontSize='large'/>
+        </button>
+        <button type="button" aria-label="Attachment input" className="flex h-9 w-9 items-center rounded-full cursor-pointer text-white hover:text-black">
+          <AddCircleIcon fontSize='large'/>
+        </button>
+      </div>
       {/* Voice input */}
-      <MicIcon />
     </div>
     </>
   )
