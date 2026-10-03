@@ -1,4 +1,10 @@
+@import url('https://googleapis.com');
 @import 'tailwindcss';
+
+body {
+  font-family: 'Iosevka Charon Mono', monospace;
+}
+
 /* :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -61,10 +67,6 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-}
-
-body {
-  margin: 0;
 }
 
 h1,

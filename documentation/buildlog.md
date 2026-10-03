@@ -57,4 +57,7 @@ Current scope of the project and problem is
 
 ### October 2nd
 - Aligned field descriptions and prompts with the project's context, changes from documentation ...
+- Further progress with final report findings
+
+### October 3rd
 - 
