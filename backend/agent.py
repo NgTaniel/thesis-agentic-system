@@ -87,8 +87,6 @@ class VerifyGate(BaseModel):
 
 def final_gate(state: State) -> Literal["design", "requirements"]:
     """Determine whether student's statement are relevant before further progression"""
-    # question = state["messages"][0].content
-    # context = state["messages"][-1].content
 
     prompt = GATE_PROMPT.format(statement=state["problem"])
     response = llm.with_structured_output(VerifyGate).invoke(
@@ -113,9 +111,10 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
 build = (
     StateGraph(State)
     .add_node("design", design)
+    .add_node("gate", final_gate)
     .add_node("requirements", requirements)
     .add_edge(START, "design")
-    .add_conditional_edges("design", final_gate)
+    .add_edge("design", "gate")
     .add_edge("requirements", END)
     .compile(checkpointer=InMemorySaver())
 ) 
