@@ -27,34 +27,35 @@ llm = ChatOpenAI(
 # defining nodes
 class State(TypedDict):
     val: Annotated[list[str], operator.add]
+    problem: str
+    verdict: dict # pass or fail
+    attempt: int
 
 # below are the functions for the two agent-as-a-worker's
 def design(state: State):
-    ans = interrupt("Welcome, what is the problem you are trying to address? Begin a new project here or pick up from where you left off earlier")
-    res = llm.invoke(
-        f"The student user is trying to solve this problem {ans}\n"
-        "Is this statement a problem or a solution"
-        "Frame the problem, but do not give away the answer"
-    )
+    if state.get("verdict"):
+        prompt = state["verdict"]["follow_up_question"]
 
-    return {"val": [res.content]}
+    else:
+        prompt = "What problem are you attempting to address?"
+
+    answer = interrupt(prompt)
+
+    return {"problem": answer}
+
+# def design(state: State):
+#     ans = interrupt("Welcome, what is the problem you are trying to address? Begin a new project here or pick up from where you left off earlier")
+#     res = llm.invoke(
+#         f"The student user is trying to solve this problem {ans}\n"
+#         "Is this statement a problem or a solution"
+#         "Frame the problem, but do not give away the answer"
+#     )
+
+#     return {"val": [res.content]}
 
 def requirements(state: State):
     req = interrupt("requirements")
     return {"val": [f"b:{req}"]}
-
-# defining the graph
-build = (
-    StateGraph(State)
-    .add_node("design", design)
-    .add_node("requirements", requirements)
-    .add_edge(START, "design")
-    .add_edge("design", "requirements")
-    .add_edge("requirements", END)
-    .compile(checkpointer=InMemorySaver())
-)
-
-config = {"configurable": {"thread_id": "1"}}
 
 # sourced by https://docs.langchain.com/oss/python/langgraph/agentic-rag; LLM-as-a-judge
 GATE_PROMPT = (
@@ -82,7 +83,44 @@ class VerifyGate(BaseModel):
     has_consequence: bool = Field(description="State the consequence of neglecting these pain points")
     fail_criterion: str | None = Field(description="Name the criterion that should be addressed first, otherwise None if all passes")
     follow_up_question: str = Field(description="One follow-up question to prompt the student to understand the gap independently")
-    
+
+
+def final_gate(state: State) -> Literal["design", "requirements"]:
+    """Determine whether student's statement are relevant before further progression"""
+    # question = state["messages"][0].content
+    # context = state["messages"][-1].content
+
+    prompt = GATE_PROMPT.format(statement=state["problem"])
+    response = llm.with_structured_output(VerifyGate).invoke(
+        [{"role": "user", "content": prompt}]
+    )
+
+    success = all([response.is_problem_not_solution, response.has_specific_user, response.has_current_pain, response.has_consequence])
+
+    # if all([response.is_problem_not_solution, response.has_specific_user, response.has_current_pain, response.has_consequence]):
+    #     return "requirements"
+
+    # simulates the verification loop (https://reference.langchain.com/python/langgraph/types/Command) 
+    return Command(
+        update={
+            "verdict": response.model_dump(),
+            "attempts": state.get("attempt", 0) + 1
+        },
+        goto="requirements" if success else "design"
+    )
+
+   # defining the graph
+build = (
+    StateGraph(State)
+    .add_node("design", design)
+    .add_node("requirements", requirements)
+    .add_edge(START, "design")
+    .add_conditional_edges("design", final_gate)
+    .add_edge("requirements", END)
+    .compile(checkpointer=InMemorySaver())
+) 
+
+config = {"configurable": {"thread_id": "1"}}
 
 # To stream events to drive run, sequential nodes hitting interrupt
 stream = build.stream_events({"val": []}, config, version="v3")
@@ -100,21 +138,5 @@ while stream.interrupts:
     stream = build.stream_events(Command(resume=resume_mapping), config, version="v3")
     _ = stream.output
 
-def final_gate(state: State) -> Literal["design", "requirements"]:
-    """Determine whether student's statement are relevant before further progression"""
-    # question = state["messages"][0].content
-    # context = state["messages"][-1].content
-
-    prompt = GATE_PROMPT.format(statement=state["problem"])
-    response = llm.with_structured_output(VerifyGate).invoke(
-        [{"role": "user", "content": prompt}]
-    )
-
-    if all([response.is_problem_not_solution, response.has_specific_user, response.has_current_pain, response.has_consequence]):
-        return "requirements"
-
-    # simulates the verification loop
-    return "design"
-
-
 print("Final state: ", stream.output)
+

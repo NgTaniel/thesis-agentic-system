@@ -19,6 +19,7 @@ const App = () => {
         <main className='flex flex-col h-full items-center justify-center'>
           <div className='flex flex-col w-full max-w-3xl px-4 gap-6'>
             <h1 className='text-white text-5xl text-center'>Welcome</h1>
+            <h1 className='text-white text-2xl text-center'>Begin a new project here or pick up from where you left off earlier</h1>
             <Chatbox />
           </div>
         </main>

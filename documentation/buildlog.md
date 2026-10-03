@@ -60,4 +60,5 @@ Current scope of the project and problem is
 - Further progress with final report findings
 
 ### October 3rd
-- 
+- Testing the final_gate, which is the ...
+- Reviewed test and credit usage from Openrouter was successful ...
