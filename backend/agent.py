@@ -84,6 +84,8 @@ class VerifyGate(BaseModel):
     fail_criterion: str | None = Field(description="Name the criterion that should be addressed first, otherwise None if all passes")
     follow_up_question: str = Field(description="One follow-up question to prompt the student to understand the gap independently")
 
+# fixed no. of attempts
+ATTEMPTS = 5
 
 def final_gate(state: State) -> Literal["design", "requirements"]:
     """Determine whether student's statement are relevant before further progression"""
@@ -95,16 +97,22 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
 
     success = all([response.is_problem_not_solution, response.has_specific_user, response.has_current_pain, response.has_consequence])
 
-    # if all([response.is_problem_not_solution, response.has_specific_user, response.has_current_pain, response.has_consequence]):
-    #     return "requirements"
+    attempts = state.get("attempts", 0) + 1
+    if success:
+        go_to = "requirements"
+    elif attempts >= ATTEMPTS:
+        go_to = "requirements"
+    else:
+        go_to = "design"
 
     # simulates the verification loop (https://reference.langchain.com/python/langgraph/types/Command) 
     return Command(
         update={
             "verdict": response.model_dump(),
-            "attempts": state.get("attempt", 0) + 1
+            "attempts": attempts,
+            "unresolved": not success and attempts >= ATTEMPTS
         },
-        goto="requirements" if success else "design"
+        goto=go_to
     )
 
    # defining the graph
