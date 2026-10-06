@@ -2,7 +2,8 @@ First stage testing:
 Fail:
 - I want to build a productivity app
 - I want to build a new timetable app
-- ...
+- Building a tool
+- A new platform
 
 
 Success:

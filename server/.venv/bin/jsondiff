@@ -1,4 +1,4 @@
-#!/mnt/c/Users/natha/thesis-agentic-system/backend/.venv/bin/python3.12
+#!/mnt/c/Users/natha/thesis-agentic-system/server/.venv/bin/python3.12
 # -*- coding: utf-8 -*-
 
 from __future__ import print_function

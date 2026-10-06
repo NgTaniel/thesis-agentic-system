@@ -2,7 +2,7 @@ import operator
 import os
 
 from dotenv import load_dotenv
-from langchain_anthropic import ChatAnthropic
+# from langchain_anthropic import ChatAnthropic
 from langchain_openai import ChatOpenAI
 
 from pydantic import BaseModel, Field
@@ -20,7 +20,7 @@ llm = ChatOpenAI(
     api_key=os.getenv("OPENROUTER_API_KEY"),
     max_tokens=1024,
     temperature=0
-    )
+)
 
 # temperature=0 prevents unexpected variance or words, responses are more deterministic and accurate
 
@@ -29,7 +29,7 @@ class State(TypedDict):
     val: Annotated[list[str], operator.add]
     problem: str
     verdict: dict # pass or fail
-    attempt: int
+    attempts: int
 
 # below are the functions for the two agent-as-a-worker's
 def design(state: State):
@@ -70,7 +70,8 @@ GATE_PROMPT = (
     "- has_consequence: states the cost or consequence of leaving it unresolved or not addressed thoroughly \n\n"
     "If any criterion fails, specify the most important one and write one "
     "Socratic-style question that assists students with discovering the gap. "
-    "Do not state the answer or rewrite the statement for them"
+    "Do not state the answer or rewrite the statement for them. \n"
+    "Guidance for this attempt: {attempt_guidance}"
 )
 
 # rename this to the gate ver., each gap to be addressed by one follow-up question to effectively support student CL 
@@ -88,22 +89,42 @@ class VerifyGate(BaseModel):
 ATTEMPTS = 5
 
 def final_gate(state: State) -> Literal["design", "requirements"]:
+    attempts = state.get("attempts", 0) + 1
+
     """Determine whether student's statement are relevant before further progression"""
 
-    prompt = GATE_PROMPT.format(statement=state["problem"])
+    prompt = GATE_PROMPT.format(
+        statement=state["problem"],
+        attempt_guidance=(
+            "This is the student's first attempt. Please ask an open question." if attempts == 1
+            else "They have attempted a few times, be more specific with what is missing, "
+            "and give an example of the format of a clear and acceptable answer "
+            "without framing their problem for them." if attempts < ATTEMPTS
+            else "They are stuck, name the missing criterion directly and show a generic example from an unrelated domain"
+        )
+    )
+    
     response = llm.with_structured_output(VerifyGate).invoke(
         [{"role": "user", "content": prompt}]
     )
 
     success = all([response.is_problem_not_solution, response.has_specific_user, response.has_current_pain, response.has_consequence])
 
-    attempts = state.get("attempts", 0) + 1
     if success:
         go_to = "requirements"
     elif attempts >= ATTEMPTS:
         go_to = "requirements"
     else:
         go_to = "design"
+
+    # debugging statements for reviewing test outcomes
+    print(f"\n Attempt {attempts}")
+    print(f"problem_not_solution: {response.is_problem_not_solution}")
+    print(f"has_specific_user: {response.has_specific_user}")
+    print(f"has_current_pain: {response.has_current_pain}")
+    print(f"has_consequence: {response.has_consequence}")
+    print(f"fail_criterion: {response.fail_criterion}")
+    print(f"goto -> {go_to}")
 
     # simulates the verification loop (https://reference.langchain.com/python/langgraph/types/Command) 
     return Command(
