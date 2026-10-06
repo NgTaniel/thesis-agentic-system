@@ -1,0 +1,9 @@
+First stage testing:
+Fail:
+- I want to build a productivity app
+- I want to build a new timetable app
+- ...
+
+
+Success:
+- First-year students working on group assignments lose track of shared notes scattered across group chats and personal documents, with no single source of truth. This leads to duplicated work and content being missed before exams.
