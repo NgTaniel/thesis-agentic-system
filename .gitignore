@@ -1,6 +1,0 @@
-# environmental file variables
-.env
-.env.*
-venv/
-
-__pycache__/
