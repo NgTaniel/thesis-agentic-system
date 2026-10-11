@@ -10,7 +10,8 @@ from pydantic import BaseModel, Field
 from typing_extensions import Annotated, TypedDict, Literal
 from langgraph.types import interrupt, Command
 from langgraph.graph import StateGraph, START, END, MessagesState
-from langgraph.checkpoint.memory import InMemorySaver
+# from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.postgres import PostgresSaver
 
 load_dotenv()
 
@@ -18,10 +19,12 @@ llm = ChatOpenAI(
     model="anthropic/claude-sonnet-4-5",
     base_url="https://openrouter.ai/api/v1", 
     api_key=os.getenv("OPENROUTER_API_KEY"),
-    max_tokens=1024,
+    max_tokens=512,
     temperature=0
 )
 
+# connection string for postgressaver
+POSTGRE_URL = "postgresql://postgres:password@localhost:5432/mydatabase?sslmode=disable"
 # temperature=0 prevents unexpected variance or words, responses are more deterministic and accurate
 
 # defining nodes
@@ -93,6 +96,15 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
 
     """Determine whether student's statement are relevant before further progression"""
 
+    # unintentional empty prompt response
+    if not state["problem"].strip():
+        return Command(
+            update={
+                "verdict": {"follow_up_question": "I didn't catch that, you might have accidentally inputted an empty response. What problem are you trying to solve?"},
+            },
+            goto="design"
+        )
+
     prompt = GATE_PROMPT.format(
         statement=state["problem"],
         attempt_guidance=(
@@ -113,7 +125,7 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
     if success:
         go_to = "requirements"
     elif attempts >= ATTEMPTS:
-        go_to = "requirements"
+        go_to = "design"
     else:
         go_to = "design"
 
@@ -136,7 +148,7 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
         goto=go_to
     )
 
-   # defining the graph
+# defining the graph
 build = (
     StateGraph(State)
     .add_node("design", design)
@@ -145,26 +157,34 @@ build = (
     .add_edge(START, "design")
     .add_edge("design", "gate")
     .add_edge("requirements", END)
-    .compile(checkpointer=InMemorySaver())
 ) 
+    # .compile(checkpointer=InMemorySaver())
 
-config = {"configurable": {"thread_id": "1"}}
+with PostgresSaver.from_conn_string(POSTGRE_URL) as checkpointer:
 
-# To stream events to drive run, sequential nodes hitting interrupt
-stream = build.stream_events({"val": []}, config, version="v3")
+    # table setup
+    checkpointer.setup()
 
-print("Stream Interrupts: ", stream.interrupts)
-while stream.interrupts:
-    # resumes all interrupts and workflows
-    resume_mapping = {}
+    # compile langgraph
+    graph = build.compile(checkpointer=checkpointer)
 
-    # enables user input and execution pauses for the above "build" graph
-    for index in stream.interrupts:
-        ans = input(f"\n[{index.value}]")
-        resume_mapping[index.id] = ans
+    config = {"configurable": {"thread_id": "1"}}
 
-    stream = build.stream_events(Command(resume=resume_mapping), config, version="v3")
-    _ = stream.output
+    # To stream events to drive run, sequential nodes hitting interrupt
+    stream = build.stream_events({"val": []}, config, version="v3")
+
+    print("Stream Interrupts: ", stream.interrupts)
+    while stream.interrupts:
+        # resumes all interrupts and workflows
+        resume_mapping = {}
+
+        # enables user input and execution pauses for the above "build" graph
+        for index in stream.interrupts:
+            ans = input(f"\n[{index.value}]")
+            resume_mapping[index.id] = ans
+
+        stream = build.stream_events(Command(resume=resume_mapping), config, version="v3")
+        _ = stream.output
 
 print("Final state: ", stream.output)
 

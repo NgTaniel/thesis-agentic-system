@@ -4,6 +4,7 @@ Fail:
 - I want to build a new timetable app
 - Building a tool
 - A new platform
+- I want to build a new timetable app so students can track their goals more comfortably
 
 
 Success:
