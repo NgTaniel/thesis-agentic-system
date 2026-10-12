@@ -24,7 +24,7 @@ llm = ChatOpenAI(
 )
 
 # connection string for postgressaver
-POSTGRE_URL = "postgresql://postgres:password@localhost:5432/mydatabase?sslmode=disable"
+POSTGRE_URL = os.getenv("POSTGRES_URL")
 # temperature=0 prevents unexpected variance or words, responses are more deterministic and accurate
 
 # defining nodes
@@ -171,7 +171,7 @@ with PostgresSaver.from_conn_string(POSTGRE_URL) as checkpointer:
     config = {"configurable": {"thread_id": "1"}}
 
     # To stream events to drive run, sequential nodes hitting interrupt
-    stream = build.stream_events({"val": []}, config, version="v3")
+    stream = graph.stream_events({"val": []}, config, version="v3")
 
     print("Stream Interrupts: ", stream.interrupts)
     while stream.interrupts:
@@ -183,7 +183,7 @@ with PostgresSaver.from_conn_string(POSTGRE_URL) as checkpointer:
             ans = input(f"\n[{index.value}]")
             resume_mapping[index.id] = ans
 
-        stream = build.stream_events(Command(resume=resume_mapping), config, version="v3")
+        stream = graph.stream_events(Command(resume=resume_mapping), config, version="v3")
         _ = stream.output
 
 print("Final state: ", stream.output)
