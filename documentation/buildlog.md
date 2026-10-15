@@ -82,3 +82,9 @@ Current scope of the project and problem is
 ### October 12th
 - Initialised and connected PostgresSaver for persistence, memory and knowledge base ...
 - Dockerised and setup postgres for secure database connection and management ...
+
+### October 16th
+- Consideration of uuid for the multiple agent tabs in future implementation
+- Began with the initial implementation of pgvector for the knowledge base, in connection with memorysaver
+- Set up pgvector templates, with querying the vector store inside your graph nodes
+- ...

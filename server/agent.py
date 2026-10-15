@@ -56,6 +56,38 @@ def design(state: State):
 
 #     return {"val": [res.content]}
 
+# class GraphState(TypedDict):
+#     messages: list[BaseMessage]
+#     context: str
+#     answer: str
+
+# llm = ChatOpenAI(model="gpt-4o-mini")
+# retriever = vector_store.as_retriever(search_kwargs={"k": 3})
+
+# def retrieve_node(state: GraphState):
+#     query = state["messages"][-1].content
+#     docs = retriever.invoke(query)
+#     context_text = "\n\n".join([d.page_content for d in docs])
+#     return {"context": context_text}
+
+# def generate_node(state: GraphState):
+#     question = state["messages"][-1].content
+#     context = state["context"]
+#     prompt = f"Answer the question using the context below.\n\nContext:\n{context}\n\nQuestion: {question}"
+#     response = llm.invoke(prompt)
+#     return {"answer": response.content}
+
+# # Build LangGraph workflow
+# workflow = StateGraph(GraphState)
+# workflow.add_node("retrieve", retrieve_node)
+# workflow.add_node("generate", generate_node)
+
+# workflow.add_edge(START, "retrieve")
+# workflow.add_edge("retrieve", "generate")
+# workflow.add_edge("generate", END)
+
+# app = workflow.compile()
+
 def requirements(state: State):
     req = interrupt("requirements")
     return {"val": [f"b:{req}"]}
