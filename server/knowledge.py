@@ -21,8 +21,8 @@ vector_store = PGVector(
 )
 
 # function for calling the semantics
-def retrieve(query: str, k: int = 3):
-    return vector_store.similarity_search(query, k=k)
+def retrieve(query: str, source: str, k: int = 3):
+    return vector_store.similarity_search(query, k=k, filter={"source": source})
 
 # docs = [
 #     Document(page_content="LangGraph builds stateful multi-agent workflows.", metadata={"source": "doc1"}),
@@ -43,5 +43,5 @@ def load_body(path="corpus"):
     return split.split_documents(docs)
 
 # export
-# if __name__ == "__main__":
-#     ingest(load_corpus())
+if __name__ == "__main__":
+    ingest(load_body())
