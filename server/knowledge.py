@@ -1,22 +1,47 @@
+import os
+
+from pathlib import Path
+from dotenv import load_dotenv
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
-from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+load_dotenv()
 
 # Connection string for local PG16 instance
-CONNECTION_STRING = "postgresql+psycopg://langchain:langchain@localhost:6024/langchain"
-embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
 # Initialize vector store table
 vector_store = PGVector(
     embeddings=embeddings,
     collection_name="knowledge_base",
-    connection=CONNECTION_STRING,
+    connection=os.getenv("PGVECTOR_CONNECTION_STRING"),
     use_jsonb=True,
 )
 
+# function for calling the semantics
+def retrieve(query: str, k: int = 3):
+    return vector_store.similarity_search(query, k=k)
+
+# docs = [
+#     Document(page_content="LangGraph builds stateful multi-agent workflows.", metadata={"source": "doc1"}),
+#     Document(page_content="pgvector turns PostgreSQL into a fast vector store.", metadata={"source": "doc2"}),
+# ]
+
 # Add sample documents
-docs = [
-    Document(page_content="LangGraph builds stateful multi-agent workflows.", metadata={"source": "doc1"}),
-    Document(page_content="pgvector turns PostgreSQL into a fast vector store.", metadata={"source": "doc2"}),
-]
-vector_store.add_documents(docs)
+def ingest(docs):
+    vector_store.add_documents(docs)
+
+
+def load_body(path="corpus"):
+    docs = [
+        Document(page_content=f.read_text(), metadata={"source": f.name}) for f in Path(path).glob("*.md")
+    ]
+    split = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=50)
+
+    return split.split_documents(docs)
+
+# export
+# if __name__ == "__main__":
+#     ingest(load_corpus())

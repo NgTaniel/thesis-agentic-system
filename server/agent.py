@@ -2,7 +2,6 @@ import operator
 import os
 
 from dotenv import load_dotenv
-# from langchain_anthropic import ChatAnthropic
 from langchain_openai import ChatOpenAI
 
 from pydantic import BaseModel, Field
@@ -12,6 +11,8 @@ from langgraph.types import interrupt, Command
 from langgraph.graph import StateGraph, START, END, MessagesState
 # from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
+
+from knowledge import retrieve
 
 load_dotenv()
 
@@ -137,8 +138,13 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
             goto="design"
         )
 
+    # retrieving sematics
+    criteria_documents = retrieve("problem framing criteria", k=4)
+    criteria = "\n\n".join(doc.page_content for doc in criteria_documents)
+
     prompt = GATE_PROMPT.format(
         statement=state["problem"],
+        criteria=criteria,
         attempt_guidance=(
             "This is the student's first attempt. Please ask an open question." if attempts == 1
             else "They have attempted a few times, be more specific with what is missing, "
