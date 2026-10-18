@@ -9,3 +9,4 @@ Fail:
 
 Success:
 - First-year students working on group assignments lose track of shared notes scattered across group chats and personal documents, with no single source of truth. This leads to duplicated work and content being missed before exams.
+- Casual hospitality workers in Sydney often cannot tell how many hours they've been rostered across multiple venues until the week starts, so they double-book shifts and suffer losses from cancellations and these miscommunications

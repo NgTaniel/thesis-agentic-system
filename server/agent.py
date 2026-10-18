@@ -1,5 +1,6 @@
 import operator
 import os
+import sys
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
@@ -135,7 +136,7 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
         )
 
     # retrieving sematics
-    criteria_documents = retrieve("problem framing criteria", k=4)
+    criteria_documents = retrieve("problem framing criteria", source="problem_framing", k=4)
     criteria = "\n\n".join(doc.page_content for doc in criteria_documents)
 
     prompt = GATE_PROMPT.format(
@@ -199,10 +200,12 @@ with PostgresSaver.from_conn_string(POSTGRE_URL) as checkpointer:
     # table setup
     checkpointer.setup()
 
+    # new test: python3 agent.py test-a
     # compile langgraph
     graph = build.compile(checkpointer=checkpointer)
 
-    config = {"configurable": {"thread_id": "1"}}
+    thread = sys.argv[1] if len(sys.argv) > 1 else "1"
+    config = {"configurable": {"thread_id": thread}}
 
     # To stream events to drive run, sequential nodes hitting interrupt
     stream = graph.stream_events({"val": []}, config, version="v3")
