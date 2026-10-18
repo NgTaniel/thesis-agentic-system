@@ -20,7 +20,7 @@ vector_store = PGVector(
     use_jsonb=True,
 )
 
-# function for calling the semantics
+# function for calling the semantics in the corpus (knowledge body)
 def retrieve(query: str, source: str, k: int = 3):
     return vector_store.similarity_search(query, k=k, filter={"source": source})
 
