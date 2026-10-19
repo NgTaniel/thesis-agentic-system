@@ -136,7 +136,7 @@ def final_gate(state: State) -> Literal["design", "requirements"]:
         )
 
     # retrieving sematics
-    criteria_documents = retrieve("problem framing criteria", source="problem_framing", k=4)
+    criteria_documents = retrieve("problem framing criteria", source="problem-framing", k=4)
     criteria = "\n\n".join(doc.page_content for doc in criteria_documents)
 
     prompt = GATE_PROMPT.format(

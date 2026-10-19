@@ -1,11 +1,36 @@
 from pydantic import BaseModel, Field
 
-class ProblemGate(BaseModel):
+# helper class for the fail criterion and follow-up socratic (removes repetition)
+class BaseGate(BaseModel):
+    fail_criterion: str | None = Field(description="Name the criterion that should be addressed first, otherwise None if all passes")
+    follow_up_question: str = Field(description="One follow-up question to prompt the student to understand the gap independently")
+
+class ProblemGate(BaseGate):
     """Pre-criterion assessment of a student's problem statement, and the following evaluation of the design thinking process"""
 
     is_problem_not_solution: bool = Field(description="Please describe what the issue is, not what is to be built")
     has_specific_user: bool = Field(description="Name a specific user group that is mostly affected")
     has_current_pain: bool = Field(description="List their current or past pain points")
     has_consequence: bool = Field(description="State the consequence of neglecting these pain points")
-    fail_criterion: str | None = Field(description="Name the criterion that should be addressed first, otherwise None if all passes")
-    follow_up_question: str = Field(description="One follow-up question to prompt the student to understand the gap independently")
+
+class PersonaGate(BaseGate):
+    """Criteria of a student's persona"""
+
+    is_grounded_in_problem: bool = Field(description="Introduce the persona that is built from their pain points and empirical research")
+    has_goal: bool = Field(description="State what the persona hopes to achieve and accomplish through a product or service")
+    has_frustration: bool = Field(description="Highlight what are their main frustrations are caused by the surrounding problems")
+
+class JourneyGate(BaseGate):
+    """Criteria of the user's journey"""
+
+    describes_state: bool = Field(description="What happens now without the solution")
+    sequential_steps: bool = Field(description="Follows the chronological process to view how the user interacts with a product or system")
+    breakdown: bool = Field(description="States specifically where the journey fails")
+
+class ScopeGate(BaseGate):
+    """Evaluating the requirements according to MOSCOW (Must have, Should have, Could have, Won't have)"""
+
+    has_moscow_split: bool = Field(description="Clear distinguishment between requirements should must, should, could or won't have that is relevant for the problem")
+    bounded_list: bool = Field(description="What is realistic for the timeline")
+    problem_traceability: bool = Field(description="Determines which featurs and requirements can be traced back to the user problem")
+    untraceable_features: list[str] = Field(description="List features that cannot be traced to the specific problem")
