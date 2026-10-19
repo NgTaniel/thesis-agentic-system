@@ -3,4 +3,8 @@
 .env.*
 venv/
 
+# long build files
+.venv/
+node_modules/
+
 __pycache__/
