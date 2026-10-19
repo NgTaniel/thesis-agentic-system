@@ -7,6 +7,7 @@ from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
+# temperature=0 prevents unexpected variance or words, responses are more deterministic and accurate
 llm = ChatOpenAI(
     model="anthropic/claude-sonnet-4-5",
     base_url="https://openrouter.ai/api/v1", 
@@ -51,6 +52,15 @@ def guidance_for(attempts: int):
     
     return ("They are stuck, name the missing criterion directly and show a generic example from an unrelated domain")
 
+# if the user fails to complete it before running out of valid attempts
+def escalate(state):
+    interrupt(
+        "You have worked through several attempts on this. It is worth bringing this to your tutor, and they can try to help. "
+        "Press enter when you like to try again"
+    )
+
+    return Command(goto=state["stuck_on"])
+
 def create_gate(stage):
     def gate(state) -> Command:
         attempts = state.get("attempts", {}).get(stage.name, 0) + 1
@@ -68,7 +78,7 @@ def create_gate(stage):
         criteria_documents = retrieve(f"{stage.artefact} criteria", source=stage.source, k=4)
         criteria = "\n\n".join(doc.page_content for doc in criteria_documents)
 
-        context = "\n\n".join(f"{name}: {state.get("artefects", {}).get(name, "")}" for name in stage.context)
+        context = "\n\n".join(f"{name}: {state.get('artefacts', {}).get(name, '')}" for name in stage.context)
 
         prompt = GATE_PROMPT.format(
             artefact=stage.artefact,
@@ -85,13 +95,16 @@ def create_gate(stage):
         check = [v for v in response.model_dump().values() if isinstance(v, bool)]
         success = all(check)
 
-        go_to = stage.next if success else stage.name
+        go_to = stage.next if success else (
+            "escalate" if attempts >= ATTEMPTS else stage.name
+        )
 
         # simulates the verification loop (https://reference.langchain.com/python/langgraph/types/Command) 
         return Command(
             update={
                 "verdicts": {stage.name: response.model_dump()},
                 "attempts": {stage.name: attempts},
+                "stuck_on": stage.name
             },
             goto=go_to
         )

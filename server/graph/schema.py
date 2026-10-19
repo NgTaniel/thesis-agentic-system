@@ -32,5 +32,5 @@ class ScopeGate(BaseGate):
 
     has_moscow_split: bool = Field(description="Clear distinguishment between requirements should must, should, could or won't have that is relevant for the problem")
     bounded_list: bool = Field(description="What is realistic for the timeline")
-    problem_traceability: bool = Field(description="Determines which featurs and requirements can be traced back to the user problem")
+    problem_traceability: bool = Field(description="Can features and requirements be traced back to the user problem?")
     untraceable_features: list[str] = Field(description="List features that cannot be traced to the specific problem")

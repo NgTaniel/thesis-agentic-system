@@ -7,3 +7,4 @@ class State(TypedDict):
     artefacts: Annotated[dict, merge_dict]
     verdicts: Annotated[dict, merge_dict]
     attempts: Annotated[dict, merge_dict]
+    stuck_on: str

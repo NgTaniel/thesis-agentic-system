@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from dataclasses import dataclass, field
 from .schema import ProblemGate, PersonaGate, JourneyGate, ScopeGate
 
+# context is used to list specific, prior artefacts to include in the prompt so the gate can judge against it
 @dataclass
 class Stage:
     name: str
@@ -26,19 +27,19 @@ STAGES = [
         name="persona",
         artefact="persona",
         question="Who is one specific person affected, and what interrupts them?",
-        source="",
+        source="persona",
         schema=PersonaGate,
         next="journey",
-        context=[]
+        context=["problem"]
     ),
     Stage(
         name="journey",
         artefact="user journey",
         question="What activities does this person do, step by step without your solution?",
-        source="",
+        source="user-journey",
         schema=JourneyGate,
         next="scope",
-        context=[]
+        context=["problem", "persona"]
     ),
     Stage(
         name="scope",
@@ -47,6 +48,6 @@ STAGES = [
         source="moscow",
         schema=ScopeGate,
         next="requirements",
-        context=["problem", "persona"]
+        context=["problem", "persona", "journey"]
     )
 ]

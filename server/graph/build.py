@@ -4,18 +4,16 @@ import os
 from langchain_openai import ChatOpenAI
 from .stages import STAGES
 from .state import State
-from .gate import create_node, create_gate
+from .gate import create_node, create_gate, escalate
 # from typing_extensions import Annotated, TypedDict, Literal
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.types import interrupt, Command
-
 
 graph = StateGraph(State)
 
 def requirements(state: State):
     req = interrupt("requirements")
-    return {"val": [f"b:{req}"]}
-
+    return {}
     
 for stage in STAGES:
     graph.add_node(stage.name, create_node(stage))
@@ -24,6 +22,7 @@ for stage in STAGES:
 
 graph.add_edge(START, STAGES[0].name)
 graph.add_node("requirements", requirements)
+graph.add_node("escalate", escalate)
 graph.add_edge("requirements", END)
 
 build = graph
