@@ -9,10 +9,10 @@ load_dotenv()
 
 # temperature=0 prevents unexpected variance or words, responses are more deterministic and accurate
 llm = ChatOpenAI(
-    model="anthropic/claude-sonnet-4-5",
+    model="anthropic/claude-haiku-4-5",
     base_url="https://openrouter.ai/api/v1", 
     api_key=os.getenv("OPENROUTER_API_KEY"),
-    max_tokens=512,
+    max_tokens=384,
     temperature=0
 )
 
@@ -31,9 +31,14 @@ GATE_PROMPT = (
 
 def create_node(stage):
     def node(state):
+        print(f"entering node: {stage.name}")
         verdict = state.get("verdicts", {}).get(stage.name) or {}
         prompt = verdict.get("follow_up_question") or stage.question
+
+        print(f"next node: {prompt[:70]}")
         answer = interrupt(prompt)
+
+        print(f"[node {stage.name}] verdict: {list(verdict.keys())}")
 
         return { "artefacts": {stage.name: answer} }
 
@@ -62,7 +67,7 @@ def escalate(state):
     return Command(goto=state["stuck_on"])
 
 def create_gate(stage):
-    def gate(state) -> Command:
+    def gate(state, stage=stage) -> Command:
         attempts = state.get("attempts", {}).get(stage.name, 0) + 1
         statement = state.get("artefacts", {}).get(stage.name, "")
 
@@ -75,7 +80,7 @@ def create_gate(stage):
                 goto=stage.name
             )
 
-        criteria_documents = retrieve(f"{stage.artefact} criteria", source=stage.source, k=4)
+        criteria_documents = retrieve(f"{stage.artefact} criteria", source=stage.source, k=8)
         criteria = "\n\n".join(doc.page_content for doc in criteria_documents)
 
         context = "\n\n".join(f"{name}: {state.get('artefacts', {}).get(name, '')}" for name in stage.context)
@@ -95,18 +100,39 @@ def create_gate(stage):
         check = [v for v in response.model_dump().values() if isinstance(v, bool)]
         success = all(check)
 
-        go_to = stage.next if success else (
-            "escalate" if attempts >= ATTEMPTS else stage.name
-        )
+        # go_to = stage.next if success else (
+        #     "escalate" if attempts >= ATTEMPTS else stage.name
+        # )
+
+        print(f"\n[{stage.name}] attempt {attempts}")
+        for k, v in response.model_dump().items():
+            print(f"  {k}: {v}")
+        # print(f"  → {go_to}")
+        base_update = {
+            "verdicts": {stage.name: response.model_dump()},
+            "attempts": {stage.name: attempts},
+            "stuck_on": stage.name
+        }
 
         # simulates the verification loop (https://reference.langchain.com/python/langgraph/types/Command) 
+        if success:
+            print(f" - {stage.next}")
+            return Command(update=base_update, goto=stage.next)
+
+        if attempts >= ATTEMPTS:
+            print(f" - escalate")
+            return Command(update=base_update, goto="escalate")
+
+        print(f"retry: {stage.name}")
+
+        answer = interrupt(response.follow_up_question)
+
         return Command(
             update={
-                "verdicts": {stage.name: response.model_dump()},
-                "attempts": {stage.name: attempts},
-                "stuck_on": stage.name
+                **base_update,
+                "artefacts": {stage.name: answer}
             },
-            goto=go_to
+            goto=f"{stage.name}_gate"
         )
 
     return gate

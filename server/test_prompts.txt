@@ -10,3 +10,24 @@ Fail:
 Success:
 - First-year students working on group assignments lose track of shared notes scattered across group chats and personal documents, with no single source of truth. This leads to duplicated work and content being missed before exams.
 - Casual hospitality workers in Sydney often cannot tell how many hours they've been rostered across multiple venues until the week starts, so they double-book shifts and suffer losses from cancellations and these miscommunications
+
+Second stage testing:
+Fail (problem):
+- I want to build a productivity app
+- I want to build a new timetable app
+- Building a tool
+- A new platform
+- I want to build a new timetable app so students can track their goals more comfortably
+
+Success:
+- First-year students working on group assignments lose track of shared notes scattered across group chats and personal documents, with no single source of truth. This leads to duplicated work and content being missed before exams.
+
+Fail (persona):
+- Mia is a first-year Computer Science student. She wants to keep her meeting notes organised during major group courses. She finds it hard to stay on up-to-date on everything throughout the term
+- Mia is a first-year CS student with four group assignments. She needs to produce an accurate report on time without redoing work her teammates have already done.
+Two days before a report was due she needed interview notes and scrolled back through three weeks of group chat, found an unclear photo of handwritten notes before redoing the interview herself. 
+- Mia wants to submit a complete, accurate report by the deadline without repeating work her teammates have already documents
+
+Success:
+- Mia is a first-year CS student with four group assessments. She wants to submit a complete,accurate report by the deadline without repeating work her teammates have already done. Two days before a report was due, she needed interview notes another member had taken, scrolled through about three weeks of group messages.
+She found a photo of handwritten notes she couldn't read, and ended up redoing the interview herself.

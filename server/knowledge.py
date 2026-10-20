@@ -36,7 +36,7 @@ def ingest(docs):
 
 def load_body(path="corpus"):
     docs = [
-        Document(page_content=f.read_text(), metadata={"source": f.name}) for f in Path(path).glob("*.md")
+        Document(page_content=f.read_text(), metadata={"source": f.stem}) for f in Path(path).glob("*.md")
     ]
     split = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=50)
 
@@ -44,4 +44,8 @@ def load_body(path="corpus"):
 
 # export
 if __name__ == "__main__":
-    ingest(load_body())
+    chunk = load_body()
+    print(f"loaded {len(chunk)} chunks")
+
+    ingest(chunk)
+    print("ingested")

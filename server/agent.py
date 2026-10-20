@@ -68,20 +68,26 @@ with PostgresSaver.from_conn_string(POSTGRE_URL) as checkpointer:
     graph = build.compile(checkpointer=checkpointer)
 
     # To stream events to drive run, sequential nodes hitting interrupt
-    stream = graph.stream_events({}, config, version="v3")
-    _ = stream.output
+    # stream = graph.stream_events({}, config, version="v3")
+    # _ = stream.output
+    result = graph.invoke({}, config)
 
     # print("Stream Interrupts: ", stream.interrupts)
-    while stream.interrupts:
+    while "__interrupt__" in result:
         # resumes all interrupts and workflows
-        resume_mapping = {}
+        # resume_mapping = {}
+        inter = result["__interrupt__"][-1]
+        ans = input(f"\n[{inter.value}]")
+        result = graph.invoke(Command(resume=ans), config)
+
+        print(f"interrupts pending: {[i.value[:50] for i in result['__interrupt__']]}")
 
         # enables user input and execution pauses for the above "build" graph
-        for index in stream.interrupts:
-            ans = input(f"\n[{index.value}]")
-            resume_mapping[index.id] = ans
+        # for index in stream.interrupts:
+        #     ans = input(f"\n[{index.value}]")
+        #     resume_mapping[index.id] = ans
 
-        stream = graph.stream_events(Command(resume=resume_mapping), config, version="v3")
-        _ = stream.output
+        # stream = graph.stream_events(Command(resume=resume_mapping), config, version="v3")
+        # _ = stream.output
 
-    print("\nFinal state: ", stream.output)
+    print("\nFinal state: ", graph.get_state(config).values)
