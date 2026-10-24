@@ -23,10 +23,14 @@ GATE_PROMPT = (
     "The student's statement: \n<statement>\n{statement}\n</statement>\n\n"
     "Assess against each criterion: \n<criteria>\n{criteria}\n</criteria>\n\n"
     "Earlier work on this project: \n<context>\n{context}\n</context>\n\n"
+    "Mark each criterion true as soon as its stated condition is met. Do not "
+    "require more than the criterion asks for.\n\n"
     "If any criterion fails, specify the most important one and write one "
     "Socratic-style question that assists students with discovering the gap. "
     "Do not state the answer or rewrite the statement for them. \n"
-    "Guidance for this attempt: {attempt_guidance}"
+    "Guidance for phrasing that question: {attempt_guidance}"
+    "The guidance above affects only how you phrase the question. It must not "
+    "make you stricter in your assessment, the criteria are the same on every attempt."
 )
 
 def create_node(stage):
@@ -116,8 +120,10 @@ def create_gate(stage):
 
         # simulates the verification loop (https://reference.langchain.com/python/langgraph/types/Command) 
         if success:
+            verdict = response.model_dump()
+            verdict["follow_up_question"] = None
             print(f" - {stage.next}")
-            return Command(update=base_update, goto=stage.next)
+            return Command(update={**base_update, "verdicts": {stage.name: verdict}}, goto=stage.next)
 
         if attempts >= ATTEMPTS:
             print(f" - escalate")

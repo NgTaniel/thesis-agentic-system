@@ -10,12 +10,20 @@ A Should have implies that this feature is important but the project can still d
 A Could have is a desirable feature if time permits.
 
 A Won't have feature implies that it is out of scope for this iteration and stage.
+
+This criterion is satisfied once every feature carries exactly one category. It does not require a minimum number of features, nor that every category is used.
     
 ## bounded_list
 The Must have feature list is achievable within the bounded timeline. A list that has majority of features being Must haves indicates that the student has not made clear prioritisation decisions.
 
+This criterion is satisfied when the Must have list is a minority of the total and plausible for the timeline. It does not require effort estimates or dates.
+
 ## problem_traceability
 Each Must have feature addresses part of the stated problem. A feature that does not solve any part of the current problem is outside of the scope, regardless of how useful it might be.
 
+This criterion is addressed when the Must have can be connected to the problem statement. Features in lower categories are not assessed here.
+
 ## untraceable_features
 Any features that cannot be connected to the problem statement should be named, so the student could either justify it if they believe it is still relevant or move it to a lower category.
+
+Leave this list empty if every Must have feature have traces to the problem.
