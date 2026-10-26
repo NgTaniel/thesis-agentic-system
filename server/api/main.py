@@ -1,13 +1,13 @@
 import os
 
-from fastapi import FastAPI, APIRouter, Request
+from fastapi import FastAPI, APIRouter, Request, status, HTTPException
 from uuid import uuid4
 from graph.build import build
 from contextlib import asynccontextmanager
 from langgraph.checkpoint.postgres import PostgresSaver
-from models import ProjectResponse, AnswerRequest
+from api.models import ProjectResponse, AnswerRequest
+from langgraph.types import Command
 from dotenv import load_dotenv
-
 
 router = APIRouter()
 
@@ -24,9 +24,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+# runs the gate and graph nodes, minimises lag across stages
 def run_graph_response(graph, thread_id, result, config):
     state = graph.get_state(config)
     values = state.values
+    
 
     if result and "__interrupt__" in result:
         pending = result["__interrupt__"][-1].value
@@ -35,7 +37,7 @@ def run_graph_response(graph, thread_id, result, config):
     else:
         pending = None
 
-    stage = values.get("stuck_on")
+    stage = values.get("stuck_on") or (state.next[0].removesuffix("_gate") if state.next else None)
     verdict = (values.get("verdicts") or {}).get(stage)
 
     return {
@@ -62,7 +64,32 @@ def project_item(request: Request):
 # remaining endpoints
 # - Post /projects/{thread_id}/answer, body: {answer: str}, config = {thread_id}, if no pending interrupt: "nothing"
 # result = graph.invoke(), return run_graph_response()
+@router.post("/projects/{thread_id}/answer", response_model=ProjectResponse)
+def project_answer(request: Request, thread_id: str, body: AnswerRequest):
+    config = {"configurable": { "thread_id": thread_id }}
+
+    graph = request.app.state.graph
+    state = graph.get_state(config)
+
+    if not (state.tasks and state.tasks[0].interrupts):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="There is nothing to answer"
+        ) 
+
+    result = graph.invoke(Command(resume=body.answer), config)
+
+    return run_graph_response(graph, thread_id, result, config)
+
 # - Get /projects/{thread_id}, config = {thread_id}, state=get_state(), return run_graph_response()
+@router.get("/projects/{thread_id}", response_model=ProjectResponse)
+def receive_threads(request: Request, thread_id: str):
+    config = {"configurable": { "thread_id": thread_id }}
+    graph = request.app.state.graph
+    
+    return run_graph_response(graph, thread_id, None, config)
+
+
 # Later on: Get listing all project threads for the sidebar component
 
 app.include_router(router)
