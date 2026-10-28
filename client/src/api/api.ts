@@ -28,12 +28,12 @@ export const createProject = () => {
 
 }
 
-export const submitAnswer = (threadId: string, text: string) => {
+export const submitAnswer = (threadId: string, answer: string) => {
   return fetch(
     `${SERVER_BASE}/projects/${threadId}/answer`, { 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text })
+      body: JSON.stringify({ answer })
     }
   ).then(json<ProjectResponse>)
 }

@@ -1,17 +1,45 @@
 import MicIcon from '@mui/icons-material/Mic';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import ArrowCircleRightIcon from '@mui/icons-material/ArrowCircleRight';
+import { useState } from 'react';
 
-const Chatbox = () => {
+interface ChatProps {
+  disabled?: boolean;
+  onSubmit: (answer: string) => void;
+}
+
+const Chatbox = ({ disabled, onSubmit }: ChatProps) => {
+  const [answer, setAnswer] = useState("");
+
+  const handleSend = () => {
+    if (!answer.trim()) {
+      return;
+    }
+    
+    onSubmit(answer);
+    setAnswer("");
+  }
+
   return (
     <>
     <div className="h-50 w-200 bg-[#B6B6B6] m-auto rounded-2xl pointer-events-auto z-15">
       {/* Text input */}
       <div className='flex flex-1 gap-3'>
-        <textarea className="flex-1 h-35 w-180 resize-none outline-none rounded-2xl p-4 text-black" placeholder="What would you like to build">
+        <textarea 
+        value={answer} 
+        className="flex-1 h-35 w-180 resize-none outline-none rounded-2xl p-4 text-black" 
+        placeholder="What would you like to build"
+        onChange={(e) => setAnswer(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
+          }
+        }}
+        >
 
         </textarea>
-        <button type="button" aria-label="Send input" className="flex h-9 w-9 m-3 shrink-0 items-center justify-center rounded-full cursor-pointer text-white hover:text-black">
+        <button type="button" onClick={handleSend} disabled={disabled} aria-label="Send input" className="flex h-9 w-9 m-3 shrink-0 items-center justify-center rounded-full cursor-pointer text-white hover:text-black">
           <ArrowCircleRightIcon fontSize='large'/>
         </button>
       </div>

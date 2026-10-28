@@ -136,3 +136,10 @@ Current scope of the project and problem is
 - Linking API routes between the client and server ...
 
 ### October 28th
+- Waiting for the command 'application startup complete' in the server (can take 10 minutes) ...
+- Continuous integration of the components on the client side
+- pkill -f uvicorn to kill the uvicorn fastapi server if it gets stuck, found out the issue is the mnt/c/ directory causing a delay in performance for WSL
+- Connected the full arc from problem -> scope on client side ...
+
+### October 29th
+

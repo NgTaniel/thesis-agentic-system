@@ -41,7 +41,9 @@ def run_graph_response(graph, thread_id, result, config):
     else:
         pending = None
 
-    stage = values.get("stuck_on") or (state.next[0].removesuffix("_gate") if state.next else None)
+    node_next = state.next[0] if state.next else None
+
+    stage = (node_next.removesuffix("_gate").removesuffix("_ask") if node_next else values.get("stuck_on"))
     verdict = (values.get("verdicts") or {}).get(stage)
 
     return {
