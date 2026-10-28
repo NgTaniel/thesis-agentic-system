@@ -3,15 +3,17 @@ import { Routes, useNavigate } from "react-router-dom"
 import './App.css'
 import Sidebar from '../components/Sidebar'
 import Chatbox from '../components/Chatbox'
+import { createProject } from "../api/api";
 
-const navigate = useNavigate();
-
-async function start() {
-  // const proj = await createProject()
-}
 
 const LandingPage = () => {
-
+  const navigate = useNavigate();
+  
+  async function start() {
+    const proj = await createProject()
+    navigate(`/project/${proj.thread_id}`)
+  }
+  
   return (
     <div className='h-screen w-screen'>
       <div className='bg-radial from-[#131441] to-black h-full relative'>

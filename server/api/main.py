@@ -8,6 +8,7 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from api.models import ProjectResponse, AnswerRequest
 from langgraph.types import Command
 from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
 
 router = APIRouter()
 
@@ -23,6 +24,9 @@ async def lifespan(app: FastAPI):
         yield # generator func pauses function execution, saves current state
 
 app = FastAPI(lifespan=lifespan)
+
+# prevent vite client blockage
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
 
 # runs the gate and graph nodes, minimises lag across stages
 def run_graph_response(graph, thread_id, result, config):

@@ -6,6 +6,7 @@ import './App.css'
 
 import { Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
+import Workpage from './pages/WorkPage'
 
 const App = () => {
 
@@ -13,6 +14,7 @@ const App = () => {
     <>
     <Routes>
       <Route path='/' element={<LandingPage />} />
+      <Route path='/project/:threadId' element={<Workpage />} />
     </Routes>
     </>
   )
