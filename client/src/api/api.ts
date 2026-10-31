@@ -1,7 +1,7 @@
 
 const SERVER_BASE = 'http://localhost:8000'
 
-export type Verdict = Record<string, boolean | string | null>
+export type Verdict = Record<string, boolean | string | string[] | null>
 
 export interface ProjectResponse {
   thread_id: string;

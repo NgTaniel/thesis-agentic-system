@@ -3,12 +3,14 @@ import { useState, useEffect } from 'react'
 import { getProject, submitAnswer } from '../api/api';
 import type { ProjectResponse } from '../api/api';
 import Chatbox from '../components/Chatbox';
-
+import CriteriaStage from '../components/CriteriaStage';
+import ArtefactPanel from '../components/Artefacts';
 
 const ThreadPage = () => {
   const {threadId} = useParams<{ threadId: string }>();
   
   const [project, setProject] = useState<ProjectResponse | null>(null);
+  const [sending, setSending] = useState(false);
   
   useEffect(() => {
     if (threadId) {
@@ -20,8 +22,14 @@ const ThreadPage = () => {
     if (!threadId) {
       return
     }
+    setSending(true);
+    try {
+      setProject(await submitAnswer(threadId, answer));
+      
+    } finally {
+      setSending(false);
+    }
   
-    setProject(await submitAnswer(threadId, answer));
   }
 
   return (
@@ -30,10 +38,21 @@ const ThreadPage = () => {
       {!project ? (
         <p className='text-white'>Loading...</p>
       ) : (
-        <div className='flex flex-col mx-auto gap-5'>
-          <p className='text-white text-md'>{project.stage}</p>
-          <p className='text-white text-xl'>{project.question}</p>
-          <Chatbox onSubmit={send} />
+        <div className='flex max-w-6xl mx-auto gap-8'>
+          <div className='flex flex-col gap-5 flex-1'>
+            <p className='text-white text-md'>{project.stage}</p>
+            <p className='text-white text-xl'>{project.question}</p>
+
+            <CriteriaStage verdict={project.verdict} stage={project.stage} />
+
+            {sending && 
+              <p className='text-white text-lg animate-pulse font-medium'>
+                Reviewing your answer...
+              </p>
+            }
+            <Chatbox onSubmit={send} disabled={sending}/>
+          </div>
+          <ArtefactPanel artefacts={project.artefacts} stage={project.stage} />
 
         </div>
       )}

@@ -124,7 +124,7 @@ Current scope of the project and problem is
 ### October 26th
 - Verified API connection and viewed thread_id ..., started with the post project endpoint
 - Implemented remaining endpoints including ..., 
-- .venv/bin/uvicorn api.main:app --reload --port 8000 to run and interact with the fastAPI application, a fast ASGI (Async Server Gateway Interface) web server implementation for Python ...
+- '.venv/bin/uvicorn api.main:app --reload --port 8000' to run and interact with the fastAPI application, a fast ASGI (Async Server Gateway Interface) web server implementation for Python ...
 - Utilised Client URL (curl) to transfer data communicated within a network server, supported by HTTP to test APIs and requests...
 - curl -X POST http://localhost:8000/projects/{thread_id}/answer \
   -H "Content-Type: application/json" \
@@ -138,8 +138,9 @@ Current scope of the project and problem is
 ### October 28th
 - Waiting for the command 'application startup complete' in the server (can take 10 minutes) ...
 - Continuous integration of the components on the client side
-- pkill -f uvicorn to kill the uvicorn fastapi server if it gets stuck, found out the issue is the mnt/c/ directory causing a delay in performance for WSL
+- 'pkill -f uvicorn' to kill the uvicorn fastapi server if it gets stuck, found out the issue is the mnt/c/ directory causing a delay in performance for WSL
 - Connected the full arc from problem -> scope on client side ...
 
-### October 29th
-
+### October 31st
+- Need to fix the UI and UX by a few days, chatbox for example...
+- 
