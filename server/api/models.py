@@ -8,6 +8,7 @@ class ProjectResponse(BaseModel):
     stage: str | None
     question: str | None
     verdict: dict | None
+    verdicts: dict
     attempts: int
     artefacts: dict
     complete: bool

@@ -1,15 +1,16 @@
 import MicIcon from '@mui/icons-material/Mic';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import ArrowCircleRightIcon from '@mui/icons-material/ArrowCircleRight';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface ChatProps {
   disabled?: boolean;
   onSubmit: (answer: string) => void;
+  initial?: string;
 }
 
-const Chatbox = ({ disabled, onSubmit }: ChatProps) => {
-  const [answer, setAnswer] = useState("");
+const Chatbox = ({ disabled, onSubmit, initial = "" }: ChatProps) => {
+  const [answer, setAnswer] = useState(initial);
 
   const handleSend = () => {
     if (!answer.trim()) {
@@ -19,6 +20,10 @@ const Chatbox = ({ disabled, onSubmit }: ChatProps) => {
     onSubmit(answer);
     setAnswer("");
   }
+
+  useEffect(() => {
+    setAnswer(initial)
+  }, [initial])
 
   return (
     <>

@@ -73,6 +73,14 @@ def escalate(state):
 # splitting the gate into grading and asking, to ensure client could also present the question and criteria
 def create_grade(stage):
     def grade(state, stage=stage) -> Command:
+        current = state.get("verdicts", {}).get(stage.name, {})
+        if current.get("fail_criterion") == "revisiting":
+            return Command(
+                update={"verdicts": {stage.name: {"fail_criterion": None,
+                                                "follow_up_question": current.get("follow_up_question")}}}, 
+                goto=f"{stage.name}_ask"
+            )
+        
         attempts = state.get("attempts", {}).get(stage.name, 0) + 1
         statement = state.get("artefacts", {}).get(stage.name, "")
 

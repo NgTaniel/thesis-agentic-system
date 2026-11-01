@@ -51,6 +51,7 @@ def run_graph_response(graph, thread_id, result, config):
         "stage": stage,
         "question": pending,
         "verdict": verdict,
+        "verdicts": values.get("verdicts", {}),
         "attempts": values.get("attempts", {}).get(stage, 0),
         "artefacts": values.get("artefacts", {}),
         "complete": pending is None
@@ -95,6 +96,23 @@ def receive_threads(request: Request, thread_id: str):
     
     return run_graph_response(graph, thread_id, None, config)
 
+# navigates to a specific position for review
+@router.post("/projects/{thread_id}/goto/{stage}", response_model=ProjectResponse)
+def project_goto(request: Request, thread_id: str, stage: str):
+    config = {"configurable": { "thread_id": thread_id }}
+    graph = request.app.state.graph
+    exist_verdicts = graph.get_state(config).values.get("verdicts", {})
+    # artefacts = graph.get_state(config).values.get("artefacts", {})
+    # existing = artefacts.get(stage, "")
+
+    verdicts = {**exist_verdicts,
+                stage: {"fail_criterion": "revisiting", 
+                        "follow_up_question": "You are revisiting this stage. Edit your current answer below and re-submit: "}}
+
+    graph.update_state(config, {"verdicts": verdicts, "stuck_on": stage}, as_node=stage)
+    result = graph.invoke(None, config)
+
+    return run_graph_response(graph, thread_id, result, config)
 
 # Later on: Get listing all project threads for the sidebar component
 

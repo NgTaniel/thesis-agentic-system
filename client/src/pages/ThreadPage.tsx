@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { getProject, submitAnswer } from '../api/api';
+import { getProject, navigateStage, submitAnswer } from '../api/api';
 import type { ProjectResponse } from '../api/api';
 import Chatbox from '../components/Chatbox';
 import CriteriaStage from '../components/CriteriaStage';
@@ -32,6 +32,14 @@ const ThreadPage = () => {
   
   }
 
+  async function navigate(stage: string) {
+    if (!threadId) {
+      return;
+    }
+
+    setProject(await navigateStage(threadId, stage));
+  }
+
   return (
     <>
     <div className='bg-radial from-[#131441] to-black p-5 h-screen w-screen'>
@@ -50,9 +58,9 @@ const ThreadPage = () => {
                 Reviewing your answer...
               </p>
             }
-            <Chatbox onSubmit={send} disabled={sending}/>
+            <Chatbox onSubmit={send} disabled={sending} initial={project.artefacts[project.stage ?? ""] ?? ""}/>
           </div>
-          <ArtefactPanel artefacts={project.artefacts} stage={project.stage} />
+          <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} onNavigate={navigate} />
 
         </div>
       )}

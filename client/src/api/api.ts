@@ -8,6 +8,7 @@ export interface ProjectResponse {
   stage: string | null;
   question: string | null;
   verdict: Verdict | null;
+  verdicts: Record<string, Verdict>;
   attempts: number;
   artefacts: Record<string, string>;
   complete: boolean;
@@ -21,6 +22,7 @@ async function json<T>(res: Response): Promise<T> {
   return res.json()
 }
 
+// user creates their project thread
 export const createProject = () => {
   return fetch(
     `${SERVER_BASE}/projects`, { method: 'POST'}
@@ -28,6 +30,7 @@ export const createProject = () => {
 
 }
 
+// user submits their answer in the project thread
 export const submitAnswer = (threadId: string, answer: string) => {
   return fetch(
     `${SERVER_BASE}/projects/${threadId}/answer`, { 
@@ -38,8 +41,16 @@ export const submitAnswer = (threadId: string, answer: string) => {
   ).then(json<ProjectResponse>)
 }
 
+// accessing the specific project thread
 export const getProject = (threadId: string) => {
   return fetch(
     `${SERVER_BASE}/projects/${threadId}`,
+  ).then(json<ProjectResponse>)
+}
+
+// user navigates across completed project thread
+export const navigateStage = (threadId: string, stage: string) => {
+  return fetch(
+    `${SERVER_BASE}/projects/${threadId}/goto/${stage}`, { method: 'POST' }
   ).then(json<ProjectResponse>)
 }
