@@ -42,14 +42,14 @@ const ThreadPage = () => {
 
   return (
     <>
-    <div className='bg-radial from-[#131441] to-black p-5 h-screen w-screen'>
+    <div className='bg-radial from-[#131441] to-black p-5 h-screen w-screen flex items-center'>
       {!project ? (
         <p className='text-white'>Loading...</p>
       ) : (
-        <div className='flex max-w-6xl mx-auto gap-8'>
+        <div className='flex max-w-6xl mx-auto w-full gap-8'>
           <div className='flex flex-col gap-5 flex-1'>
-            <p className='text-white text-md'>{project.stage}</p>
-            <p className='text-white text-xl'>{project.question}</p>
+            <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
+            <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p>
 
             <CriteriaStage verdict={project.verdict} stage={project.stage} />
 

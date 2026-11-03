@@ -47,7 +47,7 @@ const CriteriaStage = ({ verdict, stage }: CriteriaProps) => {
         const colour = passed ? "text-green-400" : failed ? "text-amber-400" : "text-white/60";
        
         return (
-          <li key={name} className={colour}>
+          <li key={name} className={`${colour} flex items-center gap-2`}>
             {passed ? <Check2Square />  : <App /> } {LABELS[name] ?? name.replace(/_/g, " ")}
           </li>
         )

@@ -27,12 +27,13 @@ const Chatbox = ({ disabled, onSubmit, initial = "" }: ChatProps) => {
 
   return (
     <>
-    <div className="h-50 w-200 bg-[#B6B6B6] m-auto rounded-2xl pointer-events-auto z-15">
+    <div className="min-h-40 w-full max-w-6xl bg-[#B6B6B6] m-auto rounded-2xl pointer-events-auto z-15">
       {/* Text input */}
       <div className='flex flex-1 gap-3'>
         <textarea 
         value={answer} 
-        className="flex-1 h-35 w-180 resize-none outline-none rounded-2xl p-4 text-black" 
+        rows={5}
+        className="flex-1 w-full resize-none outline-none rounded-2xl p-4 text-black max-h-90 overflow-y-auto" 
         placeholder="What would you like to build"
         onChange={(e) => setAnswer(e.target.value)}
         onKeyDown={(e) => {
