@@ -42,7 +42,7 @@ const ThreadPage = () => {
 
   return (
     <>
-    <div className='bg-radial from-[#131441] to-black p-5 h-screen w-screen flex items-center'>
+    <div className='bg-radial from-[#131441] to-black p-5 min-h-screen w-screen flex items-center'>
       {!project ? (
         <p className='text-white'>Loading...</p>
       ) : (

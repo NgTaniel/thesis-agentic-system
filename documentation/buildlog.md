@@ -157,3 +157,10 @@ Current scope of the project and problem is
 - UI/UX Improvements including ... to ensure it is more user friendly and has better UX, 
 - Focused on Design thinking for the current Thesis as a deliberate boundary, and will be extending into requirements engineering with INVEST gates as part of future work. The corpus file and collections have been finalised, showing the extent of the design ...
 - 
+
+### November 7th
+- Took account into more workflow feedbacks to accommodate clarifications and questions from the user...
+- Considered and implemented the attempt and question branches, which allows the agent to respond to a user's question or unrelated topic, with a clear answer without using up an attempt ...
+
+### November 8th
+- 

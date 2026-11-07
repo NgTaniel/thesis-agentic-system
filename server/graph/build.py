@@ -18,7 +18,7 @@ for stage in STAGES:
     graph.add_node(stage.name, create_node(stage))
     graph.add_node(f"{stage.name}_gate", create_grade(stage))
     graph.add_node(f"{stage.name}_ask", asking(stage))
-    graph.add_edge(stage.name, f"{stage.name}_gate")
+    # graph.add_edge(stage.name, f"{stage.name}_gate")
 
 graph.add_edge(START, STAGES[0].name)
 graph.add_node("requirements", requirements)

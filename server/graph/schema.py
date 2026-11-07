@@ -34,3 +34,9 @@ class ScopeGate(BaseGate):
     bounded_list: bool = Field(description="What is realistic for the timeline")
     problem_traceability: bool = Field(description="Can features and requirements be traced back to the user problem?")
     untraceable_features: list[str] = Field(description="List features that cannot be traced to the specific problem")
+
+class InputKind(BaseModel):
+    """Whether the student's input is an attempt at the artefact or a question about the process."""
+
+    is_attempt: bool = Field(description="True if this is a genuine attempt at the artefact. False if it is a question, a request for help, confusion, or off-topic.")
+    reply: str | None = Field(description="If it is not an attempt, a short helpful answer to what they asked. None otherwise.")

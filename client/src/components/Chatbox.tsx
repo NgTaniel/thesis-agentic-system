@@ -1,7 +1,7 @@
 import MicIcon from '@mui/icons-material/Mic';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import ArrowCircleRightIcon from '@mui/icons-material/ArrowCircleRight';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface ChatProps {
   disabled?: boolean;
@@ -25,15 +25,31 @@ const Chatbox = ({ disabled, onSubmit, initial = "" }: ChatProps) => {
     setAnswer(initial)
   }, [initial])
 
+  // texbox autogrow and adjustments
+  const growRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const grow = growRef.current
+
+    if (!grow) {
+      return;
+    }
+
+    grow.style.height = "auto";
+    grow.style.height = `${Math.min(grow.scrollHeight, 500)}px`;
+
+  }, [answer])
+
   return (
     <>
-    <div className="min-h-40 w-full max-w-6xl bg-[#B6B6B6] m-auto rounded-2xl pointer-events-auto z-15">
+    <div className="w-full max-w-6xl bg-[#B6B6B6] m-auto rounded-2xl pointer-events-auto z-15">
       {/* Text input */}
       <div className='flex flex-1 gap-3'>
         <textarea 
         value={answer} 
-        rows={5}
-        className="flex-1 w-full resize-none outline-none rounded-2xl p-4 text-black max-h-90 overflow-y-auto" 
+        rows={4}
+        ref={growRef}
+        className="flex-1 w-full resize-none outline-none rounded-2xl p-4 text-black overflow-y-auto" 
         placeholder="What would you like to build"
         onChange={(e) => setAnswer(e.target.value)}
         onKeyDown={(e) => {
@@ -50,14 +66,14 @@ const Chatbox = ({ disabled, onSubmit, initial = "" }: ChatProps) => {
         </button>
       </div>
 
-      <div className='flex justify-end items-center gap-3 mr-3 mt-2'>
+      {/* <div className='flex justify-end items-center gap-3 mr-3 mt-2'>
         <button type="button" aria-label="Audio input" className="cursor-pointer hover:text-black">
           <MicIcon fontSize='large'/>
         </button>
         <button type="button" aria-label="Attachment input" className="flex h-9 w-9 items-center rounded-full cursor-pointer text-white hover:text-black">
           <AddCircleIcon fontSize='large'/>
         </button>
-      </div>
+      </div> */}
       {/* Voice input */}
     </div>
     </>
