@@ -49,32 +49,32 @@ CLASSIFICATION_PROMPT = (
     "Do not write their answer for them."
 )
 
-def create_node(stage):
-    def node(state):
-        print(f"entering node: {stage.name}")
-        verdict = state.get("verdicts", {}).get(stage.name) or {}
-        prompt = verdict.get("follow_up_question") or stage.question
+# def create_node(stage):
+#     def node(state):
+#         print(f"entering node: {stage.name}")
+#         verdict = state.get("verdicts", {}).get(stage.name) or {}
+#         prompt = verdict.get("follow_up_question") or stage.question
 
-        # print(f"next node: {prompt[:70]}")
-        answer = interrupt(prompt)
+#         # print(f"next node: {prompt[:70]}")
+#         answer = interrupt(prompt)
 
-        kind, _ = classify(stage, answer)
-        if not kind.is_attempt:
-            return Command(
-                update={"verdicts": {stage.name: {"follow_up_question": kind.reply}}}, 
-                goto=f"{stage.name}_ask"
-            )
+#         kind, _ = classify(stage, answer)
+#         if not kind.is_attempt:
+#             return Command(
+#                 update={"verdicts": {stage.name: {"follow_up_question": kind.reply}}}, 
+#                 goto=f"{stage.name}_ask"
+#             )
 
-        return Command(
-            update={"artefacts": {stage.name: answer}}, 
-            goto=f"{stage.name}_gate"
-        )
+#         return Command(
+#             update={"artefacts": {stage.name: answer}}, 
+#             goto=f"{stage.name}_gate"
+#         )
 
-        # print(f"[node {stage.name}] verdict: {list(verdict.keys())}")
+#         # print(f"[node {stage.name}] verdict: {list(verdict.keys())}")
 
-        # return { "artefacts": {stage.name: answer} }
+#         # return { "artefacts": {stage.name: answer} }
 
-    return node
+#     return node
 
 ATTEMPTS = 5
 
@@ -96,7 +96,7 @@ def escalate(state):
         "Press enter when you like to try again"
     )
 
-    return Command(goto=state["stuck_on"])
+    return Command(goto=f"{state['stuck_on']}_ask")
 
 def classify(stage, text):
     documents = retrieve(f"{stage.artefact} criteria", source=stage.source, k=8)
@@ -109,6 +109,8 @@ def classify(stage, text):
         )
     }])
 
+    print(f"[{stage.name}] is_attempt={kind.is_attempt} reply={kind.reply!r}")
+
     return kind, criteria
 
 # confirms the students response with verdicts and reasoning
@@ -116,8 +118,9 @@ def confirmation(stage):
     def confirm(state, stage= stage) -> Command:
         verdict = state.get("verdicts", {}).get(stage.name, {})
         interrupt(verdict.get("reasoning") or "That stage is complete.")
-        
-        return Command(goto=stage.next)
+
+        next = stage.next
+        return Command(goto=f"{next}_ask" if next != "requirements" else next)
     return confirm
 
 # splitting the gate into grading and asking, to ensure client could also present the question and criteria
@@ -186,6 +189,7 @@ def create_grade(stage):
 
 def asking(stage):
     def ask(state, stage=stage) -> Command:
+        print(f"entering ask: {stage.name}")
         verdict = state.get("verdicts", {}).get(stage.name) or {}
         question = verdict.get("follow_up_question") or stage.question
 

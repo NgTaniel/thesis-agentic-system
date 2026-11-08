@@ -48,19 +48,38 @@ const ThreadPage = () => {
       ) : (
         <div className='flex max-w-6xl mx-auto w-full gap-8'>
           <div className='flex flex-col gap-5 flex-1'>
-            <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
-            <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p>
+            {project.stage_complete ? (
+              <>
+              <p className='text-green-400 text-sm uppercase tracking-wide'>Stage complete</p>
+              <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p>
+              <CriteriaStage verdict={project.verdict} stage={project.stage} />
 
-            <CriteriaStage verdict={project.verdict} stage={project.stage} />
+              <button 
+                onClick={() => send('continue')}
+                disabled={sending}
+                className='self-start rounded-lg border border-green-600 px-6 py-3 text-white cursor-pointer hover:bg-green-600/20'
+                >
+                Continue
+              </button>
+              </>
+            ):(
+              <>
+              <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
+              <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p>
 
-            {sending && 
-              <p className='text-white text-lg animate-pulse font-medium'>
-                Reviewing your answer...
-              </p>
-            }
-            <Chatbox onSubmit={send} disabled={sending} initial={project.artefacts[project.stage ?? ""] ?? ""}/>
-          </div>
-          <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} onNavigate={navigate} />
+              <CriteriaStage verdict={project.verdict} stage={project.stage} />
+
+              {sending && 
+                <p className='text-white text-lg animate-pulse font-medium'>
+                  Reviewing your answer...
+                </p>
+              }
+              <Chatbox onSubmit={send} disabled={sending} initial={project.artefacts[project.stage ?? ""] ?? ""}/>
+
+              </>
+            )}
+            </div>
+            <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} onNavigate={navigate} />
 
         </div>
       )}

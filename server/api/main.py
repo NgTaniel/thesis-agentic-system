@@ -46,6 +46,9 @@ def run_graph_response(graph, thread_id, result, config):
     stage = (node_next.removesuffix("_gate").removesuffix("_ask").removesuffix("_confirm") if node_next else values.get("stuck_on"))
     verdict = (values.get("verdicts") or {}).get(stage)
 
+    if pending is None and verdict:
+        pending = verdict.get("follow_up_question")
+
     return {
         "thread_id": thread_id,
         "stage": stage,
@@ -110,10 +113,15 @@ def project_goto(request: Request, thread_id: str, stage: str):
                 stage: {"fail_criterion": "revisiting", 
                         "follow_up_question": "You are revisiting this stage. Edit your current answer below and re-submit: "}}
 
-    graph.update_state(config, {"verdicts": verdicts, "stuck_on": stage}, as_node=stage)
-    result = graph.invoke(None, config)
+    graph.update_state(config, {"verdicts": verdicts, "stuck_on": stage}, as_node=f"{stage}_ask")
+    # print("after update, next:", graph.get_state(config).next)
 
-    return run_graph_response(graph, thread_id, result, config)
+    # result = graph.invoke(None, config)
+
+    # print("after invoke, next:", graph.get_state(config).next)
+    # print("interrupt:", result.get("__interrupt__"))
+
+    return run_graph_response(graph, thread_id, None, config)
 
 # Later on: Get listing all project threads for the sidebar component
 
