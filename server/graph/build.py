@@ -3,7 +3,7 @@ import os
 from langchain_openai import ChatOpenAI
 from .stages import STAGES
 from .state import State
-from .gate import create_node, create_grade, escalate, asking
+from .gate import create_node, create_grade, escalate, asking, confirmation
 # from typing_extensions import Annotated, TypedDict, Literal
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.types import interrupt, Command
@@ -18,6 +18,7 @@ for stage in STAGES:
     graph.add_node(stage.name, create_node(stage))
     graph.add_node(f"{stage.name}_gate", create_grade(stage))
     graph.add_node(f"{stage.name}_ask", asking(stage))
+    graph.add_node(f"{stage.name}_confirm", confirmation(stage))
     # graph.add_edge(stage.name, f"{stage.name}_gate")
 
 graph.add_edge(START, STAGES[0].name)

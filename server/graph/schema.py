@@ -1,7 +1,8 @@
 from pydantic import BaseModel, Field
 
-# helper class for the fail criterion and follow-up socratic (removes repetition)
+# helper class for the fail criterion, clearer reasoning and follow-up socratic (removes repetition)
 class BaseGate(BaseModel):
+    reasoning: str = Field(description="Two or three sentences explaining what you found in the student's answer, with reference to their specific wording. State what is present before what is missing, and address them as 'you'.")
     fail_criterion: str | None = Field(description="Name the criterion that should be addressed first, otherwise None if all passes")
     follow_up_question: str = Field(description="One follow-up question to prompt the student to understand the gap independently")
 

@@ -43,7 +43,7 @@ def run_graph_response(graph, thread_id, result, config):
 
     node_next = state.next[0] if state.next else None
 
-    stage = (node_next.removesuffix("_gate").removesuffix("_ask") if node_next else values.get("stuck_on"))
+    stage = (node_next.removesuffix("_gate").removesuffix("_ask").removesuffix("_confirm") if node_next else values.get("stuck_on"))
     verdict = (values.get("verdicts") or {}).get(stage)
 
     return {
@@ -54,7 +54,8 @@ def run_graph_response(graph, thread_id, result, config):
         "verdicts": values.get("verdicts", {}),
         "attempts": values.get("attempts", {}).get(stage, 0),
         "artefacts": values.get("artefacts", {}),
-        "complete": pending is None
+        "complete": pending is None,
+        "stage_complete": bool(node_next and node_next.endswith("_confirm")),
     }
 
 # endpoint for producing a project thread

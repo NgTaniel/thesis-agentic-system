@@ -163,4 +163,6 @@ Current scope of the project and problem is
 - Considered and implemented the attempt and question branches, which allows the agent to respond to a user's question or unrelated topic, with a clear answer without using up an attempt ...
 
 ### November 8th
+- Beginning of implementating visible reasoning for students to review the supporting insights from their answers ...
+- This will address any hard-coded concerns, where generation on their specific words are appearing across every submission. At the moment at this time, the generated output is the follow-up question, which only appears on failure, which implies that a student who answers well first time won't see anything except for fixed questions. This will signal the application as an agent rather than an advanced workflow and as part of the thesis claim, will highlight think-aloud and improves visibility of expert reasoning
 - 

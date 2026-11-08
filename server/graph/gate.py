@@ -32,6 +32,9 @@ GATE_PROMPT = (
     "Guidance for phrasing that question: {attempt_guidance}"
     "The guidance above affects only how you phrase the question. It must not "
     "make you stricter in your assessment, the criteria are the same on every attempt."
+    "Before your verdict, write two or three more sentences of reasoning: what you can "
+    "see and deduce in their answer, using their own words where helpful, and what is missing. "
+    "Address the student directly as 'you'.\n"
 )
 
 CLASSIFICATION_PROMPT = (
@@ -108,6 +111,15 @@ def classify(stage, text):
 
     return kind, criteria
 
+# confirms the students response with verdicts and reasoning
+def confirmation(stage):
+    def confirm(state, stage= stage) -> Command:
+        verdict = state.get("verdicts", {}).get(stage.name, {})
+        interrupt(verdict.get("reasoning") or "That stage is complete.")
+        
+        return Command(goto=stage.next)
+    return confirm
+
 # splitting the gate into grading and asking, to ensure client could also present the question and criteria
 def create_grade(stage):
     def grade(state, stage=stage) -> Command:
@@ -162,7 +174,7 @@ def create_grade(stage):
             verdict = response.model_dump()
             verdict["follow_up_question"] = None
             # print(f" - {stage.next}")
-            return Command(update={**base_update, "verdicts": {stage.name: verdict}}, goto=stage.next)
+            return Command(update={**base_update, "verdicts": {stage.name: verdict}}, goto=f"{stage.name}_confirm")
 
         if attempts >= ATTEMPTS:
             # print(f" - escalate")

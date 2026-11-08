@@ -12,6 +12,7 @@ export interface ProjectResponse {
   attempts: number;
   artefacts: Record<string, string>;
   complete: boolean;
+  stage_complete: boolean;
 }
 
 async function json<T>(res: Response): Promise<T> {

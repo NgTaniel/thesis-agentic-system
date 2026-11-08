@@ -12,4 +12,5 @@ class ProjectResponse(BaseModel):
     attempts: int
     artefacts: dict
     complete: bool
+    stage_complete: bool
     
