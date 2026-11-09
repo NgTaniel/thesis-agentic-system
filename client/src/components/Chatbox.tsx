@@ -1,5 +1,5 @@
-import MicIcon from '@mui/icons-material/Mic';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
+// import MicIcon from '@mui/icons-material/Mic';
+// import AddCircleIcon from '@mui/icons-material/AddCircle';
 import ArrowCircleRightIcon from '@mui/icons-material/ArrowCircleRight';
 import { useState, useEffect, useRef } from 'react';
 
@@ -7,9 +7,10 @@ interface ChatProps {
   disabled?: boolean;
   onSubmit: (answer: string) => void;
   initial?: string;
+  placeholder?: string;
 }
 
-const Chatbox = ({ disabled, onSubmit, initial = "" }: ChatProps) => {
+const Chatbox = ({ disabled, onSubmit, initial = "", placeholder = "What would you like to build? Type your answer and response..." }: ChatProps) => {
   const [answer, setAnswer] = useState(initial);
 
   const handleSend = () => {
@@ -50,7 +51,7 @@ const Chatbox = ({ disabled, onSubmit, initial = "" }: ChatProps) => {
         rows={4}
         ref={growRef}
         className="flex-1 w-full resize-none outline-none rounded-2xl p-4 text-black overflow-y-auto" 
-        placeholder="What would you like to build"
+        placeholder={placeholder}
         onChange={(e) => setAnswer(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {

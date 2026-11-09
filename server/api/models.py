@@ -13,4 +13,5 @@ class ProjectResponse(BaseModel):
     artefacts: dict
     complete: bool
     stage_complete: bool
+    placeholder: str
     

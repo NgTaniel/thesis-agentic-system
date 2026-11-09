@@ -12,6 +12,7 @@ class Stage:
     schema: type[BaseModel]
     next: str
     context: list[str] = field(default_factory=list)
+    placeholder: str = ""
 
 STAGES = [
     Stage(
@@ -21,7 +22,8 @@ STAGES = [
         source="problem-framing",
         schema=ProblemGate,
         next="persona",
-        context=[]
+        context=[],
+        placeholder="Describe who is struggling and what goes wrong for them..."
     ),
     Stage(
         name="persona",
@@ -30,7 +32,8 @@ STAGES = [
         source="persona",
         schema=PersonaGate,
         next="journey",
-        context=["problem"]
+        context=["problem"],
+        placeholder="Describe one person, their goal and what interferes them..."
     ),
     Stage(
         name="journey",
@@ -39,7 +42,8 @@ STAGES = [
         source="user-journey",
         schema=JourneyGate,
         next="scope",
-        context=["problem", "persona"]
+        context=["problem", "persona"],
+        placeholder="For the journey, start off with Step 1: they realise they need..."
     ),
     Stage(
         name="scope",
@@ -48,6 +52,7 @@ STAGES = [
         source="moscow",
         schema=ScopeGate,
         next="requirements",
-        context=["problem", "persona", "journey"]
+        context=["problem", "persona", "journey"],
+        placeholder="List requirements the user and system needs, starting from: Must have: ... Should have: ... Could have: ..."
     )
 ]

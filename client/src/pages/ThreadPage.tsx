@@ -32,13 +32,13 @@ const ThreadPage = () => {
   
   }
 
-  async function navigate(stage: string) {
-    if (!threadId) {
-      return;
-    }
+  // async function navigate(stage: string) {
+  //   if (!threadId) {
+  //     return;
+  //   }
 
-    setProject(await navigateStage(threadId, stage));
-  }
+  //   setProject(await navigateStage(threadId, stage));
+  // }
 
   return (
     <>
@@ -74,12 +74,12 @@ const ThreadPage = () => {
                   Reviewing your answer...
                 </p>
               }
-              <Chatbox onSubmit={send} disabled={sending} initial={project.artefacts[project.stage ?? ""] ?? ""}/>
+              <Chatbox onSubmit={send} disabled={sending} initial={project.artefacts[project.stage ?? ""] ?? ""} placeholder={project.placeholder} />
 
               </>
             )}
             </div>
-            <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} onNavigate={navigate} />
+            <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} />
 
         </div>
       )}

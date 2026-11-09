@@ -13,6 +13,7 @@ export interface ProjectResponse {
   artefacts: Record<string, string>;
   complete: boolean;
   stage_complete: boolean;
+  placeholder: string;
 }
 
 async function json<T>(res: Response): Promise<T> {

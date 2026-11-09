@@ -10,6 +10,8 @@ from langgraph.types import Command
 from dotenv import load_dotenv
 from fastapi.middleware.cors import CORSMiddleware
 
+from graph.stages import STAGES
+
 router = APIRouter()
 
 load_dotenv()
@@ -59,6 +61,7 @@ def run_graph_response(graph, thread_id, result, config):
         "artefacts": values.get("artefacts", {}),
         "complete": pending is None,
         "stage_complete": bool(node_next and node_next.endswith("_confirm")),
+        "placeholder": next((s.placeholder for s in STAGES if s.name == stage), "")
     }
 
 # endpoint for producing a project thread

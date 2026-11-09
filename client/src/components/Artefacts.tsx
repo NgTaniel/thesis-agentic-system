@@ -5,7 +5,7 @@ interface ArtefactProps {
   artefacts: Record<string, string>;
   verdicts: Record<string, Verdict>;
   stage: string | null;
-  onNavigate: (stage: string) => void;
+  // onNavigate: (stage: string) => void;
 }
 
 const STAGE = [
@@ -15,7 +15,7 @@ const STAGE = [
   {key: "scope", label: "Scope"},
 ]
 
-const ArtefactPanel = ({ artefacts, verdicts, stage, onNavigate }: ArtefactProps) => {
+const ArtefactPanel = ({ artefacts, verdicts, stage }: ArtefactProps) => {
   
   return (
     <aside className="w-70 flex flex-col shrink-0 gap-3">
@@ -27,11 +27,11 @@ const ArtefactPanel = ({ artefacts, verdicts, stage, onNavigate }: ArtefactProps
         const complete = verdicts[key]?.fail_criterion === null
         const active = stage === key
         
-        const clickable = complete && !active
+        // const clickable = complete && !active
 
         return (
-          <div key={key} onClick={() => clickable && onNavigate(key)} className={`rounded-lg border p-4 cursor-pointer ${clickable ? "border-green-500 bg-green-500/5" : complete ? "border-white/30" : "border-white/20 opacity-50"}`}>
-            <p className="text-white text-sm font-medium">{complete && <Check2Square className="text-green-400" />} {label}</p>
+          <div key={key} className={`rounded-lg border p-4 ${active ? "border-green-500 bg-green-500/5" : complete ? "border-white/30" : "border-white/20 opacity-50"}`}>
+            <p className="text-white text-sm font-medium flex items-center gap-2">{complete && <Check2Square className="text-green-400" />} {label}</p>
             <p className="text-white text-xs mt-2 line-clamp-3">{artefacts[key] ?? "not started"}</p>
           </div>
         )
