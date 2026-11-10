@@ -10,7 +10,7 @@ interface ArtefactProps {
 
 const STAGE = [
   {key: "problem", label: "Problem"},
-  {key: "persona", label: "Persona"},
+  {key: "persona", label: "Persona & scenario"},
   {key: "journey", label: "User journey"},
   {key: "scope", label: "Scope"},
 ]

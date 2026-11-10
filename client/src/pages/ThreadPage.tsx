@@ -65,6 +65,7 @@ const ThreadPage = () => {
             ):(
               <>
               <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
+              {project.intro && <p className='text-white/70 text-sm max-w-2xl'>{project.intro}</p>}
               <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p>
 
               <CriteriaStage verdict={project.verdict} stage={project.stage} />

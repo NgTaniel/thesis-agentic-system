@@ -14,6 +14,7 @@ export interface ProjectResponse {
   complete: boolean;
   stage_complete: boolean;
   placeholder: string;
+  intro: string;
 }
 
 async function json<T>(res: Response): Promise<T> {

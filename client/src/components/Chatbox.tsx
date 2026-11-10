@@ -10,7 +10,7 @@ interface ChatProps {
   placeholder?: string;
 }
 
-const Chatbox = ({ disabled, onSubmit, initial = "", placeholder = "What would you like to build? Type your answer and response..." }: ChatProps) => {
+const Chatbox = ({ disabled, onSubmit, initial = "", placeholder = "Describe the problem or item you want to build..." }: ChatProps) => {
   const [answer, setAnswer] = useState(initial);
 
   const handleSend = () => {

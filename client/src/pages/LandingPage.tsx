@@ -24,8 +24,13 @@ const LandingPage = () => {
         </div>
         <main className='flex flex-col h-full items-center justify-center'>
           <div className='flex flex-col w-full max-w-3xl px-4 gap-6'>
-            <h1 className='text-white text-5xl text-center'>Welcome</h1>
-            <h1 className='text-white text-2xl text-center'>Begin a new project here or pick up from where you left off earlier</h1>
+            <h1 className='text-white text-5xl text-center font-bold'>Design your ideal project, step-by-step</h1>
+            <h2 className='text-white text-xl text-center mx-auto max-w-2xl'>
+              An agent works through Design Thinking with you, by framing the problem, building a persona, 
+              mapping the journey and setting your scope. It will not write your answers and instead, asks questions 
+              until each piece holds up
+            </h2>
+            <h2 className='text-white text-base text-center'>Start by describing what you want to build, or a problem you've found</h2>
             <Chatbox onSubmit={start}/>
           </div>
         </main>

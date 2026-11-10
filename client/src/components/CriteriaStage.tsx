@@ -1,5 +1,5 @@
 import type { Verdict } from "../api/api";
-import { App, Check2Square } from "react-bootstrap-icons"
+import { CheckCircleFill, Circle } from "react-bootstrap-icons"
 
 interface CriteriaProps {
   verdict: Verdict | null;
@@ -40,20 +40,23 @@ const CriteriaStage = ({ verdict, stage }: CriteriaProps) => {
   }
 
   return (
-    <ul className="flex flex-col gap-2">
-      {names.map((name) => {
-        const passed = verdict?.[name] === true;
-        const failed = verdict?.fail_criterion === name;
-        const colour = passed ? "text-green-400" : failed ? "text-amber-400" : "text-white/60";
-       
-        return (
-          <li key={name} className={`${colour} flex items-center gap-2`}>
-            {passed ? <Check2Square />  : <App /> } {LABELS[name] ?? name.replace(/_/g, " ")}
-          </li>
-        )
-      })}
+    <div className="flex flex-col gap-2">
+      <p className="text-white/70 text-sm uppercase tracking-wide">What the agent checks:</p>
+      <ul className="flex flex-col gap-2">
+        {names.map((name) => {
+          const passed = verdict?.[name] === true;
+          const failed = verdict?.fail_criterion === name;
+          const colour = passed ? "text-green-400" : failed ? "text-amber-400" : "text-white/60";
+        
+          return (
+            <li key={name} className={`${colour} flex items-center gap-2`}>
+              {passed ? <CheckCircleFill />  : <Circle /> } {LABELS[name] ?? name.replace(/_/g, " ")}
+            </li>
+          )
+        })}
 
-    </ul>
+      </ul>
+    </div>
   )
 }
 
