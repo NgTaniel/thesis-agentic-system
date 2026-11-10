@@ -3,6 +3,12 @@ const SERVER_BASE = 'http://localhost:8000'
 
 export type Verdict = Record<string, boolean | string | string[] | null>
 
+export interface HistoryEntry {
+  role: "agent" | "student";
+  text: string;
+  stage: string;
+}
+
 export interface ProjectResponse {
   thread_id: string;
   stage: string | null;
@@ -15,6 +21,7 @@ export interface ProjectResponse {
   stage_complete: boolean;
   placeholder: string;
   intro: string;
+  history: HistoryEntry[];
 }
 
 async function json<T>(res: Response): Promise<T> {

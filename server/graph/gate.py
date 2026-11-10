@@ -169,7 +169,8 @@ def create_grade(stage):
         base_update = {
             "verdicts": {stage.name: response.model_dump()},
             "attempts": {stage.name: attempts},
-            "stuck_on": stage.name
+            "stuck_on": stage.name,
+            "history": [{"role": "agent", "text": response.reasoning, "stage": stage.name}]
         }
 
         # simulates the verification loop (https://reference.langchain.com/python/langgraph/types/Command) 
@@ -198,12 +199,25 @@ def asking(stage):
         kind, _ = classify(stage, answer)
         if not kind.is_attempt:
             return Command(
-                update={"verdicts": {stage.name: {"follow_up_question": kind.reply}}}, 
+                update={
+                    "verdicts": {stage.name: {"follow_up_question": kind.reply}},
+                    "history": [
+                        {"role": "agent", "text": question, "stage": stage.name},
+                        {"role": "student", "text": answer, "stage": stage.name},
+                        {"role": "agent", "text": kind.reply, "stage": stage.name},
+                    ],
+                }, 
                 goto=f"{stage.name}_ask"
             )
 
         return Command(
-            update={"artefacts": {stage.name: answer}}, 
+            update={
+                "artefacts": {stage.name: answer},
+                "history": [
+                    {"role": "agent", "text": question, "stage": stage.name},
+                    {"role": "student", "text": answer, "stage": stage.name},
+                ],
+            }, 
             goto=f"{stage.name}_gate"
         )
     

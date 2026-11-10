@@ -42,46 +42,69 @@ const ThreadPage = () => {
 
   return (
     <>
-    <div className='bg-radial from-[#131441] to-black p-5 min-h-screen w-screen flex items-center'>
+    <div className='bg-radial from-[#131441] to-black p-5 min-h-screen w-screen flex'>
       {!project ? (
         <p className='text-white'>Loading...</p>
       ) : (
         <div className='flex max-w-6xl mx-auto w-full gap-8'>
-          <div className='flex flex-col gap-5 flex-1'>
+          <div className='flex flex-col gap-5 flex-1 h-screen py-10'>
             {project.stage_complete ? (
               <>
-              <p className='text-green-400 text-sm uppercase tracking-wide'>Stage complete</p>
-              <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p>
-              <CriteriaStage verdict={project.verdict} stage={project.stage} />
+              <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5'>
+                <p className='text-green-400 text-sm uppercase tracking-wide'>Stage complete</p>
 
-              <button 
-                onClick={() => send('continue')}
-                disabled={sending}
-                className='self-start rounded-lg border border-green-600 px-6 py-3 text-white cursor-pointer hover:bg-green-600/20'
-                >
-                Continue
-              </button>
+                {project.history.map((his, index) => (
+                  <div key={index} className={his.role === "student" ? "self-end max-w-xl" : "max-w-2xl"}>
+                    <p className={his.role === "student" ? "text-white bg-white/20 rounded-2xl px-4 py-3" : "text-white"}>
+                      {his.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className='pt-5 flex flex-col gap-3'>
+                <CriteriaStage verdict={project.verdict} stage={project.stage} />
+
+                <button 
+                  onClick={() => send('continue')}
+                  disabled={sending}
+                  className='self-start rounded-lg border border-green-600 px-6 py-3 text-white cursor-pointer hover:bg-green-600/20'
+                  >
+                  Continue
+                </button>
+              </div>
               </>
             ):(
               <>
-              <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
-              {project.intro && <p className='text-white/70 text-sm max-w-2xl'>{project.intro}</p>}
-              <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p>
+              {/* scroll-back */}
+              <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5'>
+                <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
+                {project.intro && <p className='text-white/70 text-sm max-w-2xl'>{project.intro}</p>}
+                {/* <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p> */}
 
-              <CriteriaStage verdict={project.verdict} stage={project.stage} />
+                {project.history.map((his, index) => (
+                  <div key={index} className={his.role === "student" ? "self-end max-w-xl" : "max-w-2xl"}>
+                    <p className={his.role === "student" ? "text-white bg-white/20 rounded-2xl px-4 py-3" : "text-white"}>
+                      {his.text}
+                    </p>
+                  </div>
+                ))}
 
-              {sending && 
-                <p className='text-white text-lg animate-pulse font-medium'>
-                  Reviewing your answer...
-                </p>
-              }
-              <Chatbox onSubmit={send} disabled={sending} initial={project.artefacts[project.stage ?? ""] ?? ""} placeholder={project.placeholder} />
+                {sending && 
+                  <p className='text-white text-lg animate-pulse font-medium'>
+                    Reviewing your answer...
+                  </p>
+                }
+              </div>
 
+              <div className='pt-5 flex flex-col gap-3'>
+                <CriteriaStage verdict={project.verdict} stage={project.stage} />
+                <Chatbox onSubmit={send} disabled={sending} placeholder={project.placeholder} />
+              </div>
               </>
             )}
             </div>
-            <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} />
-
+          <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} />
         </div>
       )}
     </div>

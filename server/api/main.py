@@ -63,6 +63,7 @@ def run_graph_response(graph, thread_id, result, config):
         "stage_complete": bool(node_next and node_next.endswith("_confirm")),
         "placeholder": next((s.placeholder for s in STAGES if s.name == stage), ""),
         "intro": next((s.intro for s in STAGES if s.name == stage), ""),
+        "history": values.get("history", []),
     }
 
 # endpoint for producing a project thread
