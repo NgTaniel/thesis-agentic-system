@@ -42,12 +42,12 @@ const ThreadPage = () => {
 
   return (
     <>
-    <div className='bg-radial from-[#131441] to-black p-5 min-h-screen w-screen flex'>
+    <div className='bg-radial from-[#131441] to-black p-5 h-screen w-screen flex'>
       {!project ? (
         <p className='text-white'>Loading...</p>
       ) : (
-        <div className='flex max-w-6xl mx-auto w-full gap-8'>
-          <div className='flex flex-col gap-5 flex-1 h-screen py-10'>
+        <div className='flex max-w-7xl mx-auto w-full gap-8'>
+          <div className='flex flex-col gap-4 flex-1 h-full py-5'>
             {project.stage_complete ? (
               <>
               <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5'>
@@ -62,26 +62,25 @@ const ThreadPage = () => {
                 ))}
               </div>
 
-              <div className='pt-5 flex flex-col gap-3'>
+              <button 
+                onClick={() => send('continue')}
+                disabled={sending}
+                className='self-start rounded-lg border border-green-600 px-6 py-3 text-white cursor-pointer hover:bg-green-600/20'
+                >
+                Continue
+              </button>
+              {/* <div className='pt-5 flex flex-col gap-3'>
                 <CriteriaStage verdict={project.verdict} stage={project.stage} />
-
-                <button 
-                  onClick={() => send('continue')}
-                  disabled={sending}
-                  className='self-start rounded-lg border border-green-600 px-6 py-3 text-white cursor-pointer hover:bg-green-600/20'
-                  >
-                  Continue
-                </button>
-              </div>
+              </div> */}
               </>
             ):(
               <>
               {/* scroll-back */}
+              <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
+              {project.intro && <p className='text-white/70 text-sm max-w-2xl'>{project.intro}</p>}
+              {/* <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p> */}
+              
               <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5'>
-                <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
-                {project.intro && <p className='text-white/70 text-sm max-w-2xl'>{project.intro}</p>}
-                {/* <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p> */}
-
                 {project.history.map((his, index) => (
                   <div key={index} className={his.role === "student" ? "self-end max-w-xl" : "max-w-2xl"}>
                     <p className={his.role === "student" ? "text-white bg-white/20 rounded-2xl px-4 py-3" : "text-white"}>
@@ -97,14 +96,17 @@ const ThreadPage = () => {
                 }
               </div>
 
-              <div className='pt-5 flex flex-col gap-3'>
+              <Chatbox onSubmit={send} disabled={sending} placeholder={project.placeholder} />
+              {/* <div className='pt-5 flex flex-col gap-3'>
                 <CriteriaStage verdict={project.verdict} stage={project.stage} />
-                <Chatbox onSubmit={send} disabled={sending} placeholder={project.placeholder} />
-              </div>
+              </div> */}
               </>
             )}
             </div>
-          <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} />
+          <aside className='flex flex-col w-80 shrink-0 gap-5 justify-center'>
+            <CriteriaStage verdict={project.verdict} stage={project.stage} />
+            <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} />
+          </aside>
         </div>
       )}
     </div>

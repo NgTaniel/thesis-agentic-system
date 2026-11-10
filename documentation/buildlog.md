@@ -177,4 +177,6 @@ Current scope of the project and problem is
 - Specified the persona to also contain the corresponding context scenarios ...
 - Changed naming and added extra descriptions across each stage for more clarity ...
 - Began with implementing scrollback for improved usability, and to allow users to interpret slightly better on if the answer went through, appears more like a conversation rather than replacement. Keeping in mind that the state can grow unbounded across a long-term, complex project, will keep this in mind as another development limitation
--  
+-  Implemented scrollback to appear more like an agent and display clear conversations rather than a static workflow, ensures users can view their responses were acknowledged and stored
+
+### November 11th

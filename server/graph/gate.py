@@ -184,7 +184,13 @@ def create_grade(stage):
             # print(f" - escalate")
             return Command(update=base_update, goto="escalate")
 
-        return Command(update=base_update, goto=f"{stage.name}_ask")
+        return Command(
+            update={**base_update, "history": [
+                {"role": "agent", "text": response.reasoning, "stage": stage.name},
+                {"role": "agent", "text": response.follow_up_question, "stage": stage.name}
+            ]}, 
+            goto=f"{stage.name}_ask"
+        )
 
     return grade
 
@@ -194,6 +200,7 @@ def asking(stage):
         verdict = state.get("verdicts", {}).get(stage.name) or {}
         question = verdict.get("follow_up_question") or stage.question
 
+        opening = [] if verdict else [{"role": "agent", "text": question, "stage": stage.name}]
         answer = interrupt(question)
 
         kind, _ = classify(stage, answer)
@@ -201,8 +208,7 @@ def asking(stage):
             return Command(
                 update={
                     "verdicts": {stage.name: {"follow_up_question": kind.reply}},
-                    "history": [
-                        {"role": "agent", "text": question, "stage": stage.name},
+                    "history": opening + [
                         {"role": "student", "text": answer, "stage": stage.name},
                         {"role": "agent", "text": kind.reply, "stage": stage.name},
                     ],
@@ -213,8 +219,7 @@ def asking(stage):
         return Command(
             update={
                 "artefacts": {stage.name: answer},
-                "history": [
-                    {"role": "agent", "text": question, "stage": stage.name},
+                "history": opening + [
                     {"role": "student", "text": answer, "stage": stage.name},
                 ],
             }, 
