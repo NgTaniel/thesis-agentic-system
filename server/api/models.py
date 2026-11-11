@@ -16,4 +16,5 @@ class ProjectResponse(BaseModel):
     placeholder: str
     intro: str
     history: list
+    project_complete: bool
     

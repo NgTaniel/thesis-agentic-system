@@ -180,3 +180,11 @@ Current scope of the project and problem is
 -  Implemented scrollback to appear more like an agent and display clear conversations rather than a static workflow, ensures users can view their responses were acknowledged and stored
 
 ### November 11th
+- Added an autoscroll to most recent replies, responses and agent reviews
+- Further element layouts and groupings made for personalisation ... 
+- Fixed the completion screen to prevent indefinite progress and confusion amongst users, limited within the current scope of the development
+- May need to address any potential overreaching in the scope stage ...
+- Will prepare a max. 1 min demo on the workflow for time management, similar to other presentations ...
+
+### November 12th
+- 

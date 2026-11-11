@@ -10,11 +10,13 @@ from langgraph.types import interrupt, Command
 
 graph = StateGraph(State)
 
-def requirements(state: State):
-    req = interrupt("requirements")
+# def requirements(state: State):
+#     req = interrupt("requirements")
+#     return {}
+
+def completed(state: State):
+    interrupt("You have completed all the main stages of the Design Thinking stage, as part of User-Centred Design (UCD). Your problem, persona, user journey and scope are on the right, with each one verified against its criteria")
     return {}
-
-
     
 for stage in STAGES:
     # graph.add_node(stage.name, create_node(stage))
@@ -24,7 +26,7 @@ for stage in STAGES:
     # graph.add_edge(f"{stage.name}_ask", f"{stage.name}_gate")
 
 graph.add_edge(START, f"{STAGES[0].name}_ask")
-graph.add_node("requirements", requirements)
+graph.add_node("requirements", completed)
 graph.add_node("escalate", escalate)
 graph.add_edge("requirements", END)
 

@@ -19,10 +19,10 @@ const ThreadPage = () => {
     }
   }, [threadId]);
 
-  // autoscroll to recent
+  // autoscroll to recent inputs and responses
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth"});
-  }, [project?.history.length])
+    bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end"});
+  }, [project?.history.length, sending, project?.stage])
   
   async function send(answer:string) {
     if (!threadId) {
@@ -52,9 +52,28 @@ const ThreadPage = () => {
       {!project ? (
         <p className='text-white'>Loading...</p>
       ) : (
-        <div className='flex max-w-7xl mx-auto w-full gap-8'>
+        <div className='flex max-w-7xl w-72 mx-auto w-full gap-8'>
           <div className='flex flex-col gap-4 flex-1 h-full py-5'>
-            {project.stage_complete ? (
+            {project.project_complete ? (
+              <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent]'>
+                <p className='text-green-400 text-sm uppercase tracking-wide'>
+                  Project completed
+                </p>
+                <p className='text-white text-xl max-w-2xl'>
+                  {project.question}
+                </p>
+
+                {["problem", "persona", "journey", "scope"].map(key => (
+                  <div key={key} className='max-w-2xl border-t border-white/20 pt-5'>
+                    <p className='text-white/50 text-sm uppercase tracking-wide mb-2'>
+                      {key}
+                    </p>
+                    <p className='text-white'>{project.artefacts[key]}</p>
+                  </div>
+                ))}
+              </div>
+
+            ):project.stage_complete ? (
               <>
               <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent]'>
                 <p className='text-green-400 text-sm uppercase tracking-wide'>Stage complete</p>
@@ -66,7 +85,7 @@ const ThreadPage = () => {
                     </p>
                   </div>
                 ))}
-                
+
                 {/* bottom anchor element */}
                 <div ref={bottomRef} />
               </div>
@@ -116,7 +135,7 @@ const ThreadPage = () => {
               </>
             )}
             </div>
-          <aside className='flex flex-col w-80 shrink-0 gap-5'>
+          <aside className='flex flex-col w-80 shrink-0 gap-5 justify-center'>
             <CriteriaStage verdict={project.verdict} stage={project.stage} />
             <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} />
           </aside>

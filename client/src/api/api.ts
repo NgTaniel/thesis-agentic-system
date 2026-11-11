@@ -22,6 +22,7 @@ export interface ProjectResponse {
   placeholder: string;
   intro: string;
   history: HistoryEntry[];
+  project_complete: boolean;
 }
 
 async function json<T>(res: Response): Promise<T> {
