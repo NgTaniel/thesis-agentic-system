@@ -19,11 +19,15 @@ The Must have feature list is achievable within the bounded timeline. A list tha
 This criterion is satisfied when the Must have list is a minority of the total and plausible for the timeline. It does not require effort estimates or dates.
 
 ## problem_traceability
+ASSESS ONLY the Must have features. Ignore Should have, Could have and Won't have entirely when judging this criterion.
+
 Each Must have feature addresses part of the stated problem. A feature that does not solve any part of the current problem is outside of the scope, regardless of how useful it might be.
 
 This criterion is addressed when the Must have can be connected to the problem statement. Features in lower categories are not assessed here.
 
 ## untraceable_features
-Any features that cannot be connected to the problem statement should be named, so the student could either justify it if they believe it is still relevant or move it to a lower category.
+Name any MUST HAVE features that cannot be connected to the problem statement, so the student can justify them or move them to a lower category.
 
-Leave this list empty if every Must have feature have traces to the problem.
+Do not list Should have, Could have or Won't have features here.
+
+Leave this list empty if every Must have feature traces to the problem.

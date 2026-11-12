@@ -1,6 +1,5 @@
 import { Routes, useNavigate } from "react-router-dom"
-
-// import './App.css'
+import { useState } from "react"
 import Sidebar from '../components/Sidebar'
 import Chatbox from '../components/Chatbox'
 import { createProject, submitAnswer } from "../api/api";
@@ -8,11 +7,19 @@ import { createProject, submitAnswer } from "../api/api";
 
 const LandingPage = () => {
   const navigate = useNavigate();
+
+  const [begin, setBegin] = useState(false)
   
   async function start(answer: string) {
-    const proj = await createProject()
-    await submitAnswer(proj.thread_id, answer)
-    navigate(`/project/${proj.thread_id}`)
+    setBegin(true)
+    try {
+      const proj = await createProject()
+
+      await submitAnswer(proj.thread_id, answer)
+      navigate(`/project/${proj.thread_id}`)
+    } catch (error) {
+      setBegin(false)
+    }
   }
   
   return (
@@ -31,7 +38,13 @@ const LandingPage = () => {
               until each piece holds up
             </h2>
             <h2 className='text-white text-base text-center'>Start by describing what you want to build, or a problem you've found</h2>
-            <Chatbox onSubmit={start}/>
+            <Chatbox onSubmit={start} disabled={begin}/>
+
+            {begin && (
+              <p className='text-center text-white text-lg animate-pulse font-medium'>
+                Getting started with your project...
+              </p>
+            )}
           </div>
         </main>
       </div>
