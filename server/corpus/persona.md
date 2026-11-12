@@ -1,7 +1,9 @@
 # Criteria for Persona
 
 ## is_grounded_in_problem
-The persona is drawn from the stated problem, and from observations and supported by research. A persona that could not reasonably experience the stated problem will fail this criterion
+The persona is drawn from the stated problem, and from observations and supported by research. A persona that could not reasonably experience the stated problem will fail this criterion.
+
+This criterion is satisfied when the persona plausibly belongs to the user group named in the problem, and it does not require evidence of actual research.
     
 ## has_goal
 States the outcome the persona hopes to achieve and accomplish, in terms of their own situation rather than a product or service. A goal is acceptable if it names what would be different for them if the problem were solved. An example would be "wants to submit complete work on time without redoing what their teammates have done".
