@@ -5,6 +5,7 @@ import type { ProjectResponse } from '../api/api';
 import Chatbox from '../components/Chatbox';
 import CriteriaStage from '../components/CriteriaStage';
 import ArtefactPanel from '../components/Artefacts';
+import Sidebar from '../components/Sidebar';
 
 const ThreadPage = () => {
   const {threadId} = useParams<{ threadId: string }>();
@@ -48,11 +49,12 @@ const ThreadPage = () => {
 
   return (
     <>
-    <div className='bg-radial from-[#131441] to-black p-5 h-screen w-screen flex'>
+    <div className='bg-radial from-[#131441] to-black h-screen w-screen flex'>
+      <Sidebar />
       {!project ? (
         <p className='text-white'>Loading...</p>
       ) : (
-        <div className='flex max-w-7xl w-72 mx-auto w-full gap-8'>
+        <div className='flex max-w-7xl mx-auto w-full p-5 gap-8'>
           <div className='flex flex-col gap-4 flex-1 h-full py-5'>
             {project.project_complete ? (
               <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent]'>
@@ -76,7 +78,7 @@ const ThreadPage = () => {
             ):project.stage_complete ? (
               <>
               <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent]'>
-                <p className='text-green-400 text-sm uppercase tracking-wide'>Stage complete</p>
+                <p className='text-green-400 text-lg font-bold uppercase tracking-wide'>Stage complete</p>
 
                 {project.history.map((his, index) => (
                   <div key={index} className={his.role === "student" ? "self-end max-w-xl" : "max-w-2xl"}>
@@ -105,7 +107,7 @@ const ThreadPage = () => {
             ):(
               <>
               {/* scroll-back */}
-              <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
+              <p className='text-white text-lg font-bold uppercase tracking-wide'>{project.stage}</p>
               {project.intro && <p className='text-white/70 text-sm max-w-2xl'>{project.intro}</p>}
               {/* <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p> */}
               
@@ -135,7 +137,7 @@ const ThreadPage = () => {
               </>
             )}
             </div>
-          <aside className='flex flex-col w-80 shrink-0 gap-5 justify-center'>
+          <aside className='flex flex-col w-80 shrink-0 gap-5'>
             <CriteriaStage verdict={project.verdict} stage={project.stage} />
             <ArtefactPanel artefacts={project.artefacts} verdicts={project.verdicts} stage={project.stage} />
           </aside>
