@@ -1,14 +1,38 @@
-
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { getProjectList, type ProjectSummary } from '../api/api'
 
 const Sidebar = () => {
+  const navigate = useNavigate()
+  const { threadId } = useParams<{threadId: string}>()
+
+  const [project, setProject] = useState<ProjectSummary[]>([])
+
+  useEffect(() => {
+    getProjectList().then(setProject).catch(() => setProject([]))
+  }, [threadId])
 
   return (
     <>
-    <div className="h-screen w-screen">
-      <div className="h-full w-20 bg-[#414141] left-0">
+    <aside className="w-60 shrink-0 h-full flex flex-col gap-3 p-4 border-r border-white/80 bg-white/10">
+      <button onClick={() => navigate("/")} className="rounded-lg cursor-pointer border border-white/50 py-2 text-white text-sm text-center hover:bg-white/20 mt-10">
+        New project
+      </button>
 
+      <p className="text-white/60 text-md tracking-wide mt-2">Recent</p>
+      <div className="flex flex-col gap-2 overflow-y-auto">
+        {project.map((p) => (
+          <Link 
+            key={p.thread_id} 
+            to={`/project/${p.thread_id}`}
+            className={`rounded px-3 py-3 text-sm truncate ${p.thread_id === threadId ? "bg-white/20 text-white" : "text-white/70 hover:bg-white/10"}`}
+          >
+            {p.name}
+          </Link>
+        ))}
       </div>
-    </div>
+
+    </aside>
     </>
   )
 }

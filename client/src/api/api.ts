@@ -25,6 +25,12 @@ export interface ProjectResponse {
   project_complete: boolean;
 }
 
+export interface ProjectSummary {
+  thread_id: string;
+  name: string;
+  created_at: string;
+}
+
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     throw new Error(`${res.status} ${await res.text()}`)
@@ -64,4 +70,11 @@ export const navigateStage = (threadId: string, stage: string) => {
   return fetch(
     `${SERVER_BASE}/projects/${threadId}/goto/${stage}`, { method: 'POST' }
   ).then(json<ProjectResponse>)
+}
+
+// for the sidebar thread lists
+export const getProjectList = () => {
+  return fetch(
+    `${SERVER_BASE}/projects`,
+  ).then(json<ProjectSummary[]>)
 }
