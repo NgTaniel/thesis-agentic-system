@@ -41,7 +41,7 @@ const CriteriaStage = ({ verdict, stage }: CriteriaProps) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-white/70 text-sm uppercase tracking-wide">What the agent checks:</p>
+      <p className="text-white/70 text-md font-bold uppercase tracking-wide">What the agent checks:</p>
       <ul className="flex flex-col gap-2">
         {names.map((name) => {
           const passed = verdict?.[name] === true;

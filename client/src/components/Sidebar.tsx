@@ -1,6 +1,7 @@
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { getProjectList, type ProjectSummary } from '../api/api'
+import { Plus } from 'react-bootstrap-icons'
 
 const Sidebar = () => {
   const navigate = useNavigate()
@@ -15,7 +16,8 @@ const Sidebar = () => {
   return (
     <>
     <aside className="w-60 shrink-0 h-full flex flex-col gap-3 p-4 border-r border-white/80 bg-white/10">
-      <button onClick={() => navigate("/")} className="rounded-lg cursor-pointer border border-white/50 py-2 text-white text-sm text-center hover:bg-white/20 mt-10">
+      <button onClick={() => navigate("/")} className="flex rounded-lg cursor-pointer border border-white/50 py-2 text-white text-sm text-center hover:bg-white/20 mt-10">
+        <Plus className="w-5 h-5 mx-4" />
         New project
       </button>
 

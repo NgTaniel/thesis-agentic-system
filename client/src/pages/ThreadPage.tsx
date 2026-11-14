@@ -78,7 +78,7 @@ const ThreadPage = () => {
             ):project.stage_complete ? (
               <>
               <div className='flex-1 overflow-y-auto flex flex-col gap-4 pr-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent]'>
-                <p className='text-green-400 text-sm uppercase tracking-wide'>Stage complete</p>
+                <p className='text-green-400 text-lg font-bold uppercase tracking-wide'>Stage complete</p>
 
                 {project.history.map((his, index) => (
                   <div key={index} className={his.role === "student" ? "self-end max-w-xl" : "max-w-2xl"}>
@@ -107,7 +107,7 @@ const ThreadPage = () => {
             ):(
               <>
               {/* scroll-back */}
-              <p className='text-white text-sm uppercase tracking-wide'>{project.stage}</p>
+              <p className='text-white text-lg font-bold uppercase tracking-wide'>{project.stage}</p>
               {project.intro && <p className='text-white/70 text-sm max-w-2xl'>{project.intro}</p>}
               {/* <p className='text-white text-xl max-w-2xl border-b border-white/20 pb-5'>{project.question}</p> */}
               
