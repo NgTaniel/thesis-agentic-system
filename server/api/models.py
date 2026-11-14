@@ -17,4 +17,8 @@ class ProjectResponse(BaseModel):
     intro: str
     history: list
     project_complete: bool
-    
+
+class ProjectSummary(BaseModel):
+    thread_id: str
+    name: str
+    created_at: str

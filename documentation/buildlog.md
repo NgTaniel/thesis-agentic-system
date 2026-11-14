@@ -189,3 +189,9 @@ Current scope of the project and problem is
 ### November 12th
 - Added similar feedback from users response in landing page ...
 - Plans to address the overreaching issues in the scope and problem framing stages, due to lacking sufficiency clauses ... 
+- Addressed the overreaching and sufficiency judgement issues
+
+### November 13th
+- Plans for implementing extra functionality such as a sidebar for storing the project threads and switching in between, with main functions such as adding a new project, switching and navigating between threads, and deleting ...
+
+### November 14th

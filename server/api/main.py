@@ -1,11 +1,12 @@
 import os
+import psycopg
 
 from fastapi import FastAPI, APIRouter, Request, status, HTTPException
 from uuid import uuid4
 from graph.build import build
 from contextlib import asynccontextmanager
 from langgraph.checkpoint.postgres import PostgresSaver
-from api.models import ProjectResponse, AnswerRequest
+from api.models import ProjectResponse, AnswerRequest, ProjectSummary
 from langgraph.types import Command
 from dotenv import load_dotenv
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,10 +17,22 @@ router = APIRouter()
 
 load_dotenv()
 
+# Later on: Get listing all project threads for the sidebar component
+def init_projects_table():
+    with psycopg.connect(os.getenv("POSTGRES_URL")) as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS projects (
+            thread_id TEXT PRIMARY KEY,
+            name TEXT NOT NULL DEFAULT 'Untitled project',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
+    """)
+        
 # pseudocode (lifespan)
 # open PostgresSaver connection, checkpointer.setup(), graph = build.compile(checkpointer), store both on app
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    init_projects_table()
+
     with PostgresSaver.from_conn_string(os.getenv("POSTGRES_URL")) as con:
         con.setup()
         app.state.graph = build.compile(checkpointer=con)
@@ -74,6 +87,9 @@ def project_item(request: Request):
     config = {"configurable": { "thread_id": thread_id }}
     graph = request.app.state.graph
 
+    with psycopg.connect(os.getenv("POSTGRES_URL")) as conn:
+        conn.execute("INSERT INTO projects (thread_id) VALUES (%s)", (thread_id,))
+
     result = graph.invoke({}, config)
 
     return run_graph_response(graph, thread_id, result, config)
@@ -93,6 +109,14 @@ def project_answer(request: Request, thread_id: str, body: AnswerRequest):
             status_code=status.HTTP_409_CONFLICT,
             detail="There is nothing to answer"
         ) 
+    if state.values.get("artefacts", {}) == {}:
+        with psycopg.connect(os.getenv("POSTGRES_URL")) as conn:
+            raw_ans = body.answer[:60]
+            proj_name = raw_ans.rsplit(" ", 1)[0] + "..." if len(body.answer) > 60 else body.answer
+            conn.execute(
+                "UPDATE projects SET name = %s WHERE thread_id = %s AND name = 'Untitled project'",
+                (proj_name, thread_id),
+            )
 
     result = graph.invoke(Command(resume=body.answer), config)
 
@@ -129,6 +153,13 @@ def project_goto(request: Request, thread_id: str, stage: str):
 
     return run_graph_response(graph, thread_id, None, config)
 
-# Later on: Get listing all project threads for the sidebar component
+@router.get("/projects", response_model=list[ProjectSummary])
+def list_projects():
+    with psycopg.connect(os.getenv("POSTGRES_URL")) as conn:
+        rows = conn.execute(
+            "SELECT thread_id, name, created_at FROM projects ORDER BY created_at DESC"
+        ).fetchall()
+    
+    return [{"thread_id": row[0], "name": row[1], "created_at": row[2].isoformat()} for row in rows]
 
 app.include_router(router)
